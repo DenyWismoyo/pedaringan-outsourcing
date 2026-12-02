@@ -315,7 +315,7 @@ export function PresensiPatrol({ worker }: Props) {
                 <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-2">{item.notes}</p>
                 <p className="text-[10px] text-slate-400 mt-1 flex items-center gap-1">
                   <Clock className="h-3 w-3" />
-                  {format(item.createdAt, "HH:mm WIB • dd MMM", { locale: idLocale })}
+                  {format(item.createdAt, "HH:mm", { locale: idLocale })} WIB • {format(item.createdAt, "dd MMM", { locale: idLocale })}
                 </p>
               </div>
             </div>

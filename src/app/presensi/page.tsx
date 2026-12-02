@@ -1,12 +1,47 @@
 // LOKASI FILE: src/app/presensi/page.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useWorkerAuth } from "@/components/providers/worker-auth-provider";
 import { attendanceService } from "@/services/attendanceService";
-import { Home, History, User, Loader2, Banknote, ShieldCheck } from "lucide-react";
+import { Home, History, User, Loader2, Banknote, ShieldCheck, AlertTriangle, RefreshCw } from "lucide-react";
 import { AttendanceLog } from "@/types/attendance";
 import { cn } from "@/lib/utils";
+
+class TabErrorBoundary extends React.Component<
+  { name: string; children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { name: string; children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(error: Error) {
+    console.error(`[Presensi Tab Error - ${this.props.name}]:`, error);
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="mx-5 my-6 p-6 bg-white rounded-3xl border border-amber-200 text-center space-y-3 shadow-xs">
+          <AlertTriangle className="h-8 w-8 text-amber-500 mx-auto" />
+          <p className="text-sm font-bold text-slate-800">Menu {this.props.name} perlu dimuat ulang</p>
+          <p className="text-xs text-slate-500">Menu lain (seperti Beranda Presensi) tetap dapat digunakan normal.</p>
+          <button
+            type="button"
+            onClick={() => this.setState({ hasError: false })}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Coba Lagi
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 // Import Components
 import { PresensiHeader } from "@/components/presensi/presensi-header";
@@ -64,25 +99,35 @@ export default function PresensiPage() {
         {/* MAIN CONTENT AREA */}
         <main className="flex-1 w-full pt-2 pb-28">
           <div className={cn(activeTab === 'home' ? 'block' : 'hidden')}>
-              <PresensiHome worker={worker} todayLog={todayLog} onRefresh={refreshData} />
+              <TabErrorBoundary name="Beranda">
+                  <PresensiHome worker={worker} todayLog={todayLog} onRefresh={refreshData} />
+              </TabErrorBoundary>
           </div>
 
           <div className={cn(activeTab === 'patrol' ? 'block' : 'hidden')}>
-              <PresensiPatrol worker={worker} />
+              <TabErrorBoundary name="Patroli">
+                  <PresensiPatrol worker={worker} />
+              </TabErrorBoundary>
           </div>
           
           <div className={cn(activeTab === 'history' ? 'block' : 'hidden', "px-5 pt-4")}>
               <h2 className="text-xl font-extrabold text-slate-800 tracking-tight mb-4">Riwayat Aktivitas</h2>
-              <PresensiHistory workerId={worker.id} worker={worker} />
+              <TabErrorBoundary name="Riwayat">
+                  <PresensiHistory workerId={worker.id} worker={worker} />
+              </TabErrorBoundary>
           </div>
 
           {/* TAB GAJI */}
           <div className={cn(activeTab === 'salary' ? 'block' : 'hidden')}>
-              <PresensiSalary workerId={worker.id} />
+              <TabErrorBoundary name="Gaji">
+                  <PresensiSalary workerId={worker.id} />
+              </TabErrorBoundary>
           </div>
 
           <div className={cn(activeTab === 'profile' ? 'block' : 'hidden', "px-5 pt-2")}>
-              <PresensiProfile worker={worker} onLogout={logout} />
+              <TabErrorBoundary name="Profil">
+                  <PresensiProfile worker={worker} onLogout={logout} />
+              </TabErrorBoundary>
           </div>
         </main>
 

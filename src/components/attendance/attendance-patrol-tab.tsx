@@ -130,7 +130,7 @@ export function AttendancePatrolTab({ spkList }: Props) {
               <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
                 <span className="flex items-center gap-1">
                   <Clock className="h-3.5 w-3.5" />
-                  {format(item.createdAt, "dd MMM yyyy, HH:mm WIB", { locale: idLocale })}
+                  {format(item.createdAt, "dd MMM yyyy, HH:mm", { locale: idLocale })} WIB
                 </span>
                 {item.coordinate && (
                   <a

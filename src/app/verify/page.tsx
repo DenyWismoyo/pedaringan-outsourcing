@@ -212,7 +212,7 @@ function VerifyContent() {
                 <div>
                   <p className="text-[11px] uppercase font-bold text-slate-400">Waktu Penerbitan</p>
                   <p className="text-xs font-medium text-slate-700">
-                    {format(dynamicRecord.issuedAt, "dd MMMM yyyy, HH:mm WIB", { locale: idLocale })}
+                    {format(dynamicRecord.issuedAt, "dd MMMM yyyy, HH:mm", { locale: idLocale })} WIB
                   </p>
                 </div>
               </div>
