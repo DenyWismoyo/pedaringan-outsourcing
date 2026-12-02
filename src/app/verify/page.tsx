@@ -60,7 +60,7 @@ const VERIFIED_DOCUMENTS: Record<string, VerifiedDocumentRecord> = {
       "Opsi B (Paket Bundle Flat-Rate Tahun ke-1): Rp 50.000.000,- (Bebas tagihan bulanan 12 bulan s.d. 500 personil aktif; Tahun ke-2 dst. Rp 10.000,-/personil/bulan, Min. Rp 1.000.000,-/bulan)",
       "Status Pajak: Non-PKP (nilai penawaran final tanpa tambahan PPN 11%)",
     ],
-    sha256: "9de17bf90208aa49275f5b356d4fc7aced5c6d269a6685b62c162534da084025",
+    sha256: "dc129c479cc5fba48a88c41e661bddcb92cade9a0394129980838dd78c512ffc",
     pdfPath: "/SURAT_PENAWARAN_RESMI_SOSO_CREATIVE_HUB_PEDARINGAN.pdf",
     picWhatsapp: "6282257847647",
   },

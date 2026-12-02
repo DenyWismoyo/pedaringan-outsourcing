@@ -186,4 +186,4 @@ Ditandatangani secara elektronik oleh:
 `ID: SCH-PAU-2026-001`
 
 ---
-> **🔐 Sidik Jari Integritas PDF (SHA-256):** `9de17bf90208aa49275f5b356d4fc7aced5c6d269a6685b62c162534da084025` *(Verifikasi keaslian dokumen tersedia melalui QR Code pada lembar pengesahan PDF).*
+> **🔐 Sidik Jari Integritas PDF (SHA-256):** `dc129c479cc5fba48a88c41e661bddcb92cade9a0394129980838dd78c512ffc` *(Verifikasi keaslian dokumen tersedia melalui QR Code pada lembar pengesahan PDF).*
