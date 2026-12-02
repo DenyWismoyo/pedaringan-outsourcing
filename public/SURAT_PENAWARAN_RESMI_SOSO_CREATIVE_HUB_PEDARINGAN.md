@@ -177,15 +177,13 @@ Sebagai langkah awal yang konkret, kami menawarkan **Sesi Live Demo & Simulasi P
 Atas perhatian, waktu, dan kepercayaan Bapak/Ibu, kami ucapkan terima kasih.
 
 Surakarta, 2 Desember 2026  
-Ditandatangani secara elektronik *(TTE Non-Tersertifikasi — Pasal 11 UU ITE)* oleh:  
+Ditandatangani secara elektronik oleh:  
 **PT SOSO CREATIVE HUB**  
 *(NIB: 0107260076594 | NPWP: 3501020111930001)*
 
 **Deny Wismoyo**  
-*Direktur*
+*Direktur*  
+`ID: SCH-PAU-2026-001`
 
 ---
-> **🔐 Pengesahan & Verifikasi Elektronik:**  
-> - **ID Dokumen:** `SCH-PAU-2026-001`  
-> - **Tautan Verifikasi Online:** https://pedaringan-outsourcing.web.app/verify?doc=SCH-PAU-2026-001  
-> - **Sidik Jari Integritas PDF (SHA-256):** `f1a49800992108e3ebd012227a2874cca4f6521f5805e79f2ad1440a7f9ddfaf`
+> **🔐 Sidik Jari Integritas PDF (SHA-256):** `9de17bf90208aa49275f5b356d4fc7aced5c6d269a6685b62c162534da084025` *(Verifikasi keaslian dokumen tersedia melalui QR Code pada lembar pengesahan PDF).*
