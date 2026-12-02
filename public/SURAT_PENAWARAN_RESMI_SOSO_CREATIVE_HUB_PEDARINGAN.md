@@ -23,18 +23,18 @@ Dengan hormat,
 
 Menyambut langkah strategis **Perumda PAU "Pedaringan" Kota Surakarta** dalam mengembangkan unit bisnis baru di bidang **Jasa Penyediaan Tenaga Alih Daya (Outsourcing)**, kami dari **PT SOSO CREATIVE HUB** — badan usaha pengembang perangkat lunak yang berdomisili di Kota Surakarta — dengan ini menyampaikan **Penawaran Resmi** implementasi **Platform Layanan Terkelola (*Managed Cloud*) Sistem Manajemen Outsourcing Autopilot & Presensi Lapangan (Paket Lengkap / All-In Enterprise Suite)**.
 
-Sistem ini dibangun bukan sekadar sebagai aplikasi absensi, melainkan sebagai **"Operator Digital 24 Jam"** sekaligus **senjata strategis memenangkan tender OPD, RSUD, BUMD, dan swasta di wilayah Solo Raya**. Seluruh arsitektur dirancang agar unit bisnis outsourcing PAU Pedaringan langsung beroperasi dengan tim back-office yang ramping, akuntabel di hadapan SPI/Inspektorat/BPK, serta ramah bagi pekerja lapangan (login cukup 1 langkah input NIK).
+Sistem ini dibangun bukan sekadar sebagai aplikasi absensi, melainkan sebagai **"Operator Digital 24 Jam"** sekaligus **keunggulan kompetitif untuk memenangkan tender OPD, RSUD, BUMD, dan swasta di wilayah Solo Raya**. Seluruh arsitektur dirancang agar unit bisnis outsourcing PAU Pedaringan langsung beroperasi dengan tim back-office yang sangat ramping, akuntabel di hadapan SPI/Inspektorat/BPK, serta ramah bagi seluruh pekerja lapangan (login cukup 1 langkah input NIK).
 
 ---
 
 ## 🎯 Ringkasan Eksekutif Penawaran
 
-1. **Dua Pilihan Skema Investasi Resmi (Paket Lengkap All-In, Tanpa Papan QR Fisik / Integrasi QRIS):**
+1. **Dua Pilihan Skema Investasi Resmi (Paket Lengkap All-In, Siap Pakai dalam 7 Hari Kerja):**
    - **Opsi A — Paket Reguler:** Biaya Setting Awal **Rp 40.000.000,-** *(one-time)* + Biaya Layanan Manpower **Rp 10.000,- / personil aktif / bulan** *(minimum tagihan Rp 1.000.000,- / bulan untuk 1–100 personil)*.
    - **🏆 Opsi B — Paket Bundle Flat-Rate Tahun ke-1 (*Direkomendasikan*):** Total Investasi Tahun Pertama **Rp 50.000.000,-** *(Rp 40.000.000 setting awal + Rp 10.000.000 paket flat-rate 12 bulan)* yang memberikan **Bebas Tagihan Bulanan selama 12 Bulan Penuh untuk kapasitas hingga 500 personil aktif** (hemat hingga **Rp 50.000.000,-** di Tahun ke-1!). Mulai Tahun ke-2 dan seterusnya cukup membayar berdasarkan **jumlah personil aktif saja** (**Rp 10.000,- / personil / bulan**, minimum Rp 1.000.000,-/bulan).
 2. **Optimalisasi SDM & Penghematan Operasional Terukur:** Menggantikan kebutuhan **2 hingga 7 staf operator administrasi manual** — cukup **1 Koordinator** untuk mengelola **100–300+ personil** lintas SPK, menghemat gaji tetap **Rp 84 juta – Rp 294 juta/tahun** serta mencegah kebocoran upah (*payroll leakage*) 2%–4%.
 3. **Senjata Memenangkan Tender OPD & E-Katalog:** Dilengkapi **Portal Klien Mandiri (`/client`)** dan **E-SPJ Otomatis ber-kop resmi** sebagai *Unique Selling Proposition (USP)* yang membedakan PAU Pedaringan dari vendor outsourcing konvensional.
-4. **Keamanan Data, Anti-Fraud & Kepatuhan BUMD:** Menerapkan blokir unggah foto galeri (*wajib kamera langsung*), validasi GPS geofencing & deteksi anomali lokasi, watermark bukti audit, **100% kepemilikan data milik PAU Pedaringan** sesuai prinsip **UU PDP**, serta jaminan ***Exit Strategy*** (anti *vendor lock-in*).
+4. **Keamanan Data, Anti-Fraud & Kepatuhan BUMD:** Menerapkan blokir unggah foto galeri (*wajib kamera langsung*), validasi GPS geofencing & deteksi anomali lokasi, bukti audit ber-metadata server, **100% kepemilikan data milik PAU Pedaringan** sesuai prinsip **UU PDP**, serta jaminan ***Exit Strategy*** (anti *vendor lock-in*).
 5. **Status Pajak Jelas & Demo Live Siap Dicoba Hari Ini:** PT SOSO CREATIVE HUB berstatus **Non-PKP** (nilai penawaran final tanpa tambahan PPN 11%). Versi live berlogo resmi PAU Pedaringan sudah aktif di `https://pedaringan-outsourcing.web.app` lengkap dengan akun uji coba pekerja & klien.
 
 ---
@@ -43,16 +43,22 @@ Sistem ini dibangun bukan sekadar sebagai aplikasi absensi, melainkan sebagai **
 
 Seluruh **4 Portal Terpadu**, mekanisme **Anti-Fraud**, dan **6 Cloud Functions Autopilot** aktif penuh pada Opsi A maupun Opsi B:
 
-| Portal / Modul | Fitur Utama & Keamanan yang Termasuk |
-|:---------------|:-------------------------------------|
-| **1. Aplikasi Presensi Pekerja (PWA Mobile)** | • **Login 1-langkah cukup input NIK** (tanpa email/password rumit — ramah pekerja gaptek: security, cleaning service, driver, teknisi).<br>• **Anti-Fraud Presensi:** Wajib ambil foto langsung dari kamera (*blokir unggah dari galeri*), validasi **GPS Geofencing** & deteksi anomali lokasi (*Fake GPS / Out-of-Radius / GPS Bypass*), scan **QR Lokasi digital**, serta bukti **foto 3-titik** (Masuk, Kegiatan, Pulang) ber-metadata waktu server & koordinat.<br>• Mendukung **shift reguler, Dual-Shift (2 sesi/hari), & Shift Malam lintas hari (*cross-day*)**.<br>• Pengajuan izin/sakit berlampiran foto & akses **Slip Gaji Digital** mandiri. |
-| **2. Autopilot Operasional Harian (Pengganti Operator)** | • **6 Cloud Functions v2 (Google Cloud Region Jakarta):** **Autopilot WhatsApp Bot** mengirim pengingat check-in, pengingat laporan/check-out, serta **eskalasi rekap otomatis ke Koordinator/Danru** bagi personil mangkir.<br>• **Auto-Close Engine (02:15 WIB)** menutup sesi lupa pulang secara aman lintas shift malam.<br>• **Antrean Anomali (*Exception Queue*):** Log normal otomatis valid; koordinator cukup menyelesaikan kasus bermasalah dengan **aksi 1-klik** (Set Pulang, Valid, Alpha, Kirim WA). |
-| **3. Zero-Touch E-SPJ, CMS Bank & Penagihan** | • Generate otomatis **E-SPJ, Matriks Kehadiran, Rekap Izin, & Dokumentasi Foto Kegiatan (PDF & Word DOCX)** ber-kop resmi Perumda PAU Pedaringan.<br>• **Export Bulk Transfer CMS Bank Jateng (.xlsx), BRI / MCM (.csv), & Mandiri / Kopra (.csv)** + validasi otomatis nomor rekening kosong.<br>• **Generator Paket Invoice + BAST (PDF 2 Halaman)** otomatis menghitung biaya personil, **Management Fee (%)**, & komponen pajak.<br>• **Broadcast Notifikasi Slip Gaji via WhatsApp** 1-klik ke seluruh personil. |
+| Portal / Modul | Fitur Utama & Proteksi Keamanan yang Termasuk |
+|:---------------|:----------------------------------------------|
+| **1. Aplikasi Presensi Pekerja (PWA Mobile)** | • **Login 1-langkah cukup input NIK** (tanpa email/password rumit — ramah pekerja lapangan: security, cleaning service, driver, teknisi).<br>• **Anti-Fraud Presensi:** Wajib ambil foto langsung dari kamera (*blokir unggah dari galeri*), validasi **GPS Geofencing** & deteksi anomali lokasi (*Fake GPS / Out-of-Radius / GPS Bypass*), scan QR lokasi digital bawaan aplikasi, serta bukti **foto 3-titik** (Masuk, Kegiatan, Pulang) ber-metadata waktu server & koordinat.<br>• Mendukung **shift reguler, Dual-Shift (2 sesi/hari), & Shift Malam lintas hari (*cross-day*)**.<br>• Pengajuan izin/sakit berlampiran foto & akses **Slip Gaji Digital** mandiri. |
+| **2. Autopilot Operasional Harian (Pengganti Operator)** | • **6 Cloud Functions v2 (Google Cloud Region Jakarta):** **Autopilot WhatsApp Bot** mengirim pengingat check-in, pengingat laporan/check-out, serta **eskalasi rekap otomatis ke Koordinator/Danru** bagi personil yang belum hadir.<br>• **Auto-Close Engine (02:15 WIB)** menutup sesi lupa pulang secara aman lintas shift malam.<br>• **Antrean Anomali (*Exception Queue*):** Log normal otomatis valid; koordinator cukup menyelesaikan kasus bermasalah dengan **aksi 1-klik** (Set Pulang, Valid, Alpha, Kirim WA). |
+| **3. Zero-Touch E-SPJ, CMS Bank & Penagihan** | • Generate otomatis **E-SPJ, Matriks Kehadiran, Rekap Izin, & Dokumentasi Foto Kegiatan (PDF & Word DOCX)** ber-kop resmi Perumda PAU Pedaringan.<br>• **Export Bulk Transfer CMS Bank Jateng (.xlsx), BRI / MCM (.csv), & Mandiri / Kopra (.csv)** + validasi otomatis nomor rekening kosong.<br>• **Generator Paket Invoice + BAST (PDF 2 Halaman)** otomatis menghitung biaya personil, **Management Fee (%)**, & ringkasan tagihan.<br>• **Broadcast Notifikasi Slip Gaji via WhatsApp** 1-klik ke seluruh personil. |
 | **4. Portal Klien Mandiri (`/client` — *Unlimited SPK*)** | • Akses **Kode SPK Khusus** untuk setiap klien (OPD, RSUD, BUMD, Swasta) guna memantau kehadiran real-time, mengunduh arsip E-SPJ sendiri, memberikan **Persetujuan BAST / Timesheet Digital**, serta mengirim rating kinerja & tiket layanan langsung ke manajemen PAU Pedaringan. |
 
 ---
 
 ## 2. ⚡ Efektivitas Sistem, Senjata Tender OPD & Narasi Penghematan Operasional
+
+### Ringkasan Dampak Terukur
+- **85% Penghematan Waktu Monitoring Harian** (Autopilot WA Bot + Eskalasi Otomatis)
+- **90% Penghematan Waktu Verifikasi & Audit** (Log Normal Auto-Valid + Antrean Anomali 1-Klik)
+- **5–7 Hari Kerja → < 2 Jam** (Penyusunan E-SPJ, Dokumentasi Foto, CMS Bank & Invoice+BAST)
+- **3–4 Bulan Balik Modal (*Payback Period*)** pada skala 200 personil aktif
 
 ### 2.1 Mengapa Pengelolaan Manual Membebani Unit Bisnis Baru?
 Pada operasional jasa outsourcing konvensional, setiap tambahan kontrak (SPK) memaksa perusahaan menambah staf back-office khusus untuk memantau grup WhatsApp absensi pagi–sore, memeriksa ratusan foto manual, merekap Excel, menyusun berkas E-SPJ di Word selama 5–7 hari kerja tiap akhir bulan, serta mengetik ulang rekening gaji satu per satu di CMS bank. Selain membebani gaji tetap (*fixed cost*), pola manual memicu **kebocoran upah (*payroll leakage*) sebesar 2%–4%** akibat titip absen atau keterlambatan tidak tercatat, sekaligus memperlambat pencairan tagihan (*cashflow*).
@@ -88,7 +94,7 @@ Dengan membawa **Portal Klien Mandiri (`/client`)** dan **E-SPJ Otomatis ber-buk
 
 ## 3. 💰 Penawaran Harga Resmi — Perbandingan Opsi A vs Opsi B (Bundle Flat-Rate)
 
-Kedua opsi mencakup **Paket Lengkap (*All-In Enterprise Suite*)** dan **tidak termasuk** pengadaan papan QR akrilik fisik maupun integrasi pembayaran QRIS *(fitur generator QR Code lokasi digital tetap tersedia penuh di aplikasi)*.
+Kedua opsi mencakup **Paket Lengkap (*All-In Enterprise Suite*)** secara penuh tanpa pengurangan modul.
 
 ### 3.1 Rincian Komponen Investasi Tahun Pertama
 
@@ -101,7 +107,7 @@ Kedua opsi mencakup **Paket Lengkap (*All-In Enterprise Suite*)** dan **tidak te
 | **5** | **Pelatihan Bertingkat (TOT) & Panduan Digital** — 2 sesi pelatihan tatap muka di Surakarta (Admin/Keuangan & Koordinator/Danru) | Rp 4.000.000 | Rp 4.000.000 |
 | **6** | **Pendampingan Go-Live (*Hypercare* 30 Hari)** — Pendampingan 1 siklus penuh presensi, E-SPJ, CMS Bank, hingga Invoice & BAST perdana | Rp 4.500.000 | Rp 4.500.000 |
 | **7** | **Paket Flat-Rate Operasional Manpower Tahun ke-1** *(Bebas tagihan bulanan 12 bulan, kapasitas s.d. 500 personil aktif)* | *Ditagih bulanan Rp 10.000/org (Min. Rp 1 jt/bln)* | **Rp 10.000.000** |
-| | **TOTAL INVESTASI AWAL (TAHUN PERTAMA)** | **Rp 40.000.000** *(+ Tagihan Bulanan)* | **Rp 50.000.000** *(Bebas Tagihan Bulanan 12 Bln)* |
+| | **TOTAL INVESTASI AWAL (TAHUN PERTAMA — FINAL / NON-PKP)** | **Rp 40.000.000** *(+ Tagihan Bulanan)* | **Rp 50.000.000** *(Bebas Tagihan Bulanan 12 Bln)* |
 | | **BIAYA LAYANAN TAHUN KE-2 & SETERUSNYA** | **Rp 10.000 / org / bln** *(Min. Rp 1.000.000/bln)* | **HANYA Rp 10.000 / org / bln** *(Min. Rp 1.000.000/bln)* |
 
 *Terbilang: Opsi A **Empat Puluh Juta Rupiah** | Opsi B Bundle Flat-Rate Tahun ke-1 **Lima Puluh Juta Rupiah**.*
