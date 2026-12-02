@@ -22,7 +22,7 @@
       ],
       "headers": [
         {
-          "source": "**/*.html",
+          "source": "**",
           "headers": [
             {
               "key": "Cache-Control",
@@ -40,7 +40,7 @@
           ]
         },
         {
-          "source": "**/*.@(jpg|jpeg|gif|png|webp|svg|ico)",
+          "source": "**/*.@(jpg|jpeg|gif|png|webp|svg|ico|woff|woff2)",
           "headers": [
             {
               "key": "Cache-Control",
