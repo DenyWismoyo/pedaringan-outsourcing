@@ -110,6 +110,10 @@ export interface InvoiceBastOptions {
   includePpnOnFee: boolean;
   bankInfo: string;
   invoiceNumber?: string;
+  verification?: {
+    docId: string;
+    qrDataUrl: string;
+  };
 }
 
 const formatRp = (val: number) =>
@@ -128,6 +132,7 @@ export function generateInvoiceBastPDF(opts: InvoiceBastOptions): string {
     managementFeePercent,
     includePpnOnFee,
     bankInfo,
+    verification,
   } = opts;
 
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
@@ -139,7 +144,7 @@ export function generateInvoiceBastPDF(opts: InvoiceBastOptions): string {
   const todayStr = format(new Date(), "dd MMMM yyyy", { locale: idLocale });
   const invNo =
     opts.invoiceNumber?.trim() ||
-    `INV/PAU-OC/${year}/${String(month).padStart(2, "0")}/${(spk.spkNumber || spk.id)
+    `INV/PAU-OC/${year}/${String(month + 1).padStart(2, "0")}/${(spk.spkNumber || spk.id)
       .replace(/[^a-zA-Z0-9]/g, "")
       .slice(0, 8)
       .toUpperCase()}`;
@@ -272,8 +277,22 @@ export function generateInvoiceBastPDF(opts: InvoiceBastOptions): string {
   doc.setFont("helvetica", "normal");
   doc.text(bankInfo || "Bank Jateng Cabang Surakarta — a.n. Perumda PAU Pedaringan Kota Surakarta", 19, bankY + 12);
 
-  // Tanda tangan Invoice
-  const sigY = bankY + 28;
+  // Tanda tangan Invoice + QR Verifikasi Elektronik
+  const sigY = bankY + 26;
+  if (verification?.qrDataUrl) {
+    doc.addImage(verification.qrDataUrl, "PNG", 15, sigY - 2, 22, 22);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.5);
+    doc.setTextColor(12, 84, 55);
+    doc.text("VERIFIKASI KEASLIAN DOKUMEN", 40, sigY + 4);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7);
+    doc.setTextColor(80, 80, 80);
+    doc.text(`ID: ${verification.docId}`, 40, sigY + 8.5);
+    doc.text("Scan QR Code untuk memeriksa validitas tagihan", 40, sigY + 12.8);
+    doc.text("langsung di sistem resmi Perumda PAU Pedaringan.", 40, sigY + 16.5);
+  }
+  doc.setTextColor(30, 30, 30);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   doc.text(`${city}, ${todayStr}`, pageWidth - 65, sigY);
@@ -368,6 +387,18 @@ export function generateInvoiceBastPDF(opts: InvoiceBastOptions): string {
     pageWidth - 78,
     bastSigY + 32
   );
+
+  if (verification?.qrDataUrl) {
+    const qrBastY = bastSigY + 40;
+    doc.addImage(verification.qrDataUrl, "PNG", 15, qrBastY, 18, 18);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7);
+    doc.setTextColor(12, 84, 55);
+    doc.text(`Terverifikasi Elektronik • ID: ${verification.docId}`, 36, qrBastY + 7);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(90, 90, 90);
+    doc.text("Scan QR Code untuk validasi keaslian BAST pada portal Perumda PAU Pedaringan.", 36, qrBastY + 11.5);
+  }
 
   const safeSpk = (spk.dinasName || "SPK").replace(/[^a-zA-Z0-9]/g, "_").slice(0, 24);
   const safePeriod = periodLabel.replace(/[^a-zA-Z0-9]/g, "_");

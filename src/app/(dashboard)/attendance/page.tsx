@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { 
-  Plus, UserX, LayoutGrid, List, Building2, FileText, CheckSquare, ShieldAlert
+  Plus, UserX, LayoutGrid, List, Building2, FileText, CheckSquare, ShieldAlert, ShieldCheck
 } from "lucide-react";
 import { AttendanceApproval } from "@/components/attendance/attendance-approval";
 import { AttendanceRevisionDialog } from "@/components/attendance/attendance-revision-dialog";
@@ -17,6 +17,7 @@ import { AttendanceMissingMonitor } from "@/components/attendance/attendance-mis
 import { AttendanceLogStream } from "@/components/attendance/attendance-log-stream";
 import { AttendanceLeaveReport } from "@/components/attendance/attendance-leave-report";
 import { AttendanceExceptionQueue } from "@/components/attendance/attendance-exception-queue";
+import { AttendancePatrolTab } from "@/components/attendance/attendance-patrol-tab";
 import { collection, query, where, onSnapshot } from "firebase/firestore"; 
 import { db } from "@/lib/firebase";
 
@@ -108,6 +109,7 @@ export default function AttendancePage() {
                 )}
             </TabsTrigger>
             <TabsTrigger value="leave_report" className="admin-tab-trigger gap-1.5"><FileText className="h-4 w-4" /> Laporan Izin</TabsTrigger>
+            <TabsTrigger value="patrol" className="admin-tab-trigger gap-1.5"><ShieldCheck className="h-4 w-4 text-emerald-700" /> Log Patroli</TabsTrigger>
           </TabsList>
         </div>
 
@@ -203,6 +205,11 @@ export default function AttendancePage() {
                     spkName={spkList.find(s => s.id === spkFilter)?.dinasName} 
                  />
             </div>
+        </TabsContent>
+
+        {/* TAB 5: LOG PATROLI LAPANGAN */}
+        <TabsContent value="patrol" className="mt-4">
+            <AttendancePatrolTab spkList={spkList} />
         </TabsContent>
       </Tabs>
 

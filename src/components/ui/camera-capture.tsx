@@ -7,15 +7,25 @@ import { RefreshCw, X, Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { compressImage } from "@/lib/image-compression"; // Import utility
 
+export interface CameraWatermarkInfo {
+  workerName?: string;
+  siteName?: string;
+  actionLabel?: string;
+  coords?: { lat: number; lng: number } | null;
+  accuracy?: number | null;
+  distance?: number | null;
+}
+
 interface CameraCaptureProps {
   onCapture: (file: File) => void;
   onClose: () => void;
   onError?: (err: any) => void;
   mode?: "user" | "environment"; // user = selfie, environment = belakang
   title?: string;
+  watermarkInfo?: CameraWatermarkInfo;
 }
 
-export function CameraCapture({ onCapture, onClose, onError, mode = "user", title = "Ambil Foto" }: CameraCaptureProps) {
+export function CameraCapture({ onCapture, onClose, onError, mode = "user", title = "Ambil Foto", watermarkInfo }: CameraCaptureProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
@@ -78,12 +88,68 @@ export function CameraCapture({ onCapture, onClose, onError, mode = "user", titl
       
       const context = canvas.getContext('2d');
       if (context) {
+        context.save();
         if (cameraMode === "user") {
             context.translate(canvas.width, 0);
             context.scale(-1, 1);
         }
         
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        context.restore();
+
+        // Tanamkan watermark audit permanen (un-mirrored) langsung ke piksel foto
+        const w = canvas.width;
+        const h = canvas.height;
+        const pad = Math.max(12, Math.round(w * 0.025));
+        const fontBase = Math.max(12, Math.round(w * 0.026));
+        const barH = Math.round(fontBase * 4.7 + pad * 1.4);
+
+        context.fillStyle = "rgba(6, 40, 26, 0.78)";
+        context.fillRect(0, h - barH, w, barH);
+        context.fillStyle = "#127a50";
+        context.fillRect(0, h - barH, w, Math.max(3, Math.round(h * 0.004)));
+
+        const nowStr = new Intl.DateTimeFormat("id-ID", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false,
+          timeZone: "Asia/Jakarta",
+        }).format(new Date());
+
+        const actionLabel = (watermarkInfo?.actionLabel || title || "BUKTI LAPANGAN").toUpperCase();
+        const workerLine = watermarkInfo?.workerName
+          ? `${watermarkInfo.workerName}  •  ${nowStr} WIB`
+          : `${nowStr} WIB`;
+
+        const gpsStr =
+          watermarkInfo?.coords && (watermarkInfo.coords.lat !== 0 || watermarkInfo.coords.lng !== 0)
+            ? `GPS: ${watermarkInfo.coords.lat.toFixed(5)}, ${watermarkInfo.coords.lng.toFixed(5)}` +
+              (typeof watermarkInfo.accuracy === "number" ? ` (±${Math.round(watermarkInfo.accuracy)}m)` : "") +
+              (typeof watermarkInfo.distance === "number" ? ` • Jarak ${Math.round(watermarkInfo.distance)}m` : "")
+            : "GPS: Mode Toleransi / Sinyal Lemah";
+
+        const siteLine = watermarkInfo?.siteName ? `${watermarkInfo.siteName} | ${gpsStr}` : gpsStr;
+
+        const y1 = h - barH + pad + fontBase;
+        const y2 = y1 + Math.round(fontBase * 1.35);
+        const y3 = y2 + Math.round(fontBase * 1.25);
+
+        context.textBaseline = "alphabetic";
+        context.font = `700 ${Math.round(fontBase * 0.85)}px Arial, sans-serif`;
+        context.fillStyle = "#6ee7b7";
+        context.fillText(`PERUMDA PAU PEDARINGAN  •  ${actionLabel}`, pad, y1, w - pad * 2);
+
+        context.font = `700 ${fontBase}px Arial, sans-serif`;
+        context.fillStyle = "#ffffff";
+        context.fillText(workerLine, pad, y2, w - pad * 2);
+
+        context.font = `400 ${Math.round(fontBase * 0.82)}px Arial, sans-serif`;
+        context.fillStyle = "#e2e8f0";
+        context.fillText(siteLine, pad, y3, w - pad * 2);
         
         const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
         setCapturedImage(dataUrl);

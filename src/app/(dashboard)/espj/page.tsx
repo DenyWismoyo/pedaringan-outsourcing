@@ -580,7 +580,7 @@ export default function ESPJPage() {
                    rows={matrixData}
                    month={parseInt(selectedMonth)}
                    year={parseInt(selectedYear)}
-                   periodLabel={format(new Date(parseInt(selectedYear), parseInt(selectedMonth) - 1, 1), "MMMM yyyy", { locale: idLocale })}
+                   periodLabel={format(new Date(parseInt(selectedYear), parseInt(selectedMonth), 1), "MMMM yyyy", { locale: idLocale })}
                    profile={companyProfile}
                 />
             </TabsContent>

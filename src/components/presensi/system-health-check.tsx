@@ -296,7 +296,7 @@ export function SystemHealthCheck() {
               {gpsStatus === 'granted' ? (
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               ) : (
-                <Button size="sm" onClick={requestGPS} className="h-7 text-[11px] rounded-xl px-2.5 bg-indigo-600">
+                <Button size="sm" onClick={requestGPS} className="h-7 text-[11px] rounded-xl px-2.5 bg-emerald-700">
                   Aktifkan
                 </Button>
               )}
@@ -346,7 +346,7 @@ export function SystemHealthCheck() {
               {notifStatus === 'granted' ? (
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               ) : (
-                <Button size="sm" variant="ghost" onClick={requestNotif} className="h-7 text-[11px] rounded-xl px-2.5 text-indigo-600 hover:bg-indigo-50">
+                <Button size="sm" variant="ghost" onClick={requestNotif} className="h-7 text-[11px] rounded-xl px-2.5 text-emerald-700 hover:bg-emerald-50">
                   Nyalakan
                 </Button>
               )}
@@ -383,7 +383,7 @@ export function SystemHealthCheck() {
 
           <div className="space-y-3 bg-slate-50 p-3.5 rounded-2xl text-xs text-slate-700">
             <div className="flex items-start gap-2.5">
-              <div className="w-6 h-6 rounded-xl bg-white shadow-xs flex items-center justify-center shrink-0 font-bold text-indigo-600 text-[11px]">
+              <div className="w-6 h-6 rounded-xl bg-white shadow-xs flex items-center justify-center shrink-0 font-bold text-emerald-700 text-[11px]">
                 1
               </div>
               <p className="leading-snug">
@@ -392,7 +392,7 @@ export function SystemHealthCheck() {
             </div>
 
             <div className="flex items-start gap-2.5">
-              <div className="w-6 h-6 rounded-xl bg-white shadow-xs flex items-center justify-center shrink-0 font-bold text-indigo-600 text-[11px]">
+              <div className="w-6 h-6 rounded-xl bg-white shadow-xs flex items-center justify-center shrink-0 font-bold text-emerald-700 text-[11px]">
                 2
               </div>
               <p className="leading-snug">
@@ -401,7 +401,7 @@ export function SystemHealthCheck() {
             </div>
 
             <div className="flex items-start gap-2.5">
-              <div className="w-6 h-6 rounded-xl bg-white shadow-xs flex items-center justify-center shrink-0 font-bold text-indigo-600 text-[11px]">
+              <div className="w-6 h-6 rounded-xl bg-white shadow-xs flex items-center justify-center shrink-0 font-bold text-emerald-700 text-[11px]">
                 3
               </div>
               <p className="leading-snug">
@@ -412,7 +412,7 @@ export function SystemHealthCheck() {
 
           <div className="space-y-2">
             <Button
-              className="w-full h-11 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md shadow-indigo-600/20"
+              className="w-full h-11 rounded-2xl bg-emerald-700 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-700/20"
               onClick={() => {
                 setShowGuideModal(false);
                 checkPermissions();

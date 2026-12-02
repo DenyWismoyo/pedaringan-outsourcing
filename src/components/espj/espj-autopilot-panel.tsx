@@ -7,6 +7,8 @@ import { SPK } from "@/types/spk";
 import { CompanyProfile } from "@/services/settingsService";
 import { workerService } from "@/services/workerService";
 import { automationService } from "@/services/automationService";
+import { documentVerificationService } from "@/services/documentVerificationService";
+import { auditTrailService } from "@/services/auditTrailService";
 import {
   BankTransferFormat,
   exportBankBulkTransfer,
@@ -62,12 +64,18 @@ export function ESPJAutopilotPanel({ spk, rows, month, year, periodLabel, profil
   ).length;
   const missingAccounts = rows.length - validAccounts;
 
-  const handleBankExport = () => {
+  const handleBankExport = async () => {
     if (rows.length === 0) return toast.error("Tidak ada data personil.");
     if (validAccounts === 0) {
       return toast.error("Belum ada personil yang memiliki nomor rekening valid.");
     }
     const res = exportBankBulkTransfer(rows, bankFormat, periodLabel, spk.dinasName || spk.title);
+    await auditTrailService.record({
+      module: "espj_payroll",
+      action: "EXPORT_CMS_BANK",
+      targetId: spk.id,
+      summary: `Ekspor CMS Bank (${bankFormat.toUpperCase()}) periode ${periodLabel} untuk ${spk.dinasName || spk.title} (${res.validCount} rekening, Total ${formatRp(res.totalAmount)})`,
+    });
     toast.success(
       `File ${res.fileName} diunduh (${res.validCount} rekening valid, Total ${formatRp(res.totalAmount)}).`
     );
@@ -76,7 +84,7 @@ export function ESPJAutopilotPanel({ spk, rows, month, year, periodLabel, profil
     }
   };
 
-  const handleDownloadInvoiceBast = () => {
+  const handleDownloadInvoiceBast = async () => {
     if (rows.length === 0) return toast.error("Tidak ada data personil.");
     const safeProfile: CompanyProfile = profile || {
       companyName: "Perumda PAU Pedaringan Kota Surakarta",
@@ -87,18 +95,63 @@ export function ESPJAutopilotPanel({ spk, rows, month, year, periodLabel, profil
       financeName: "-",
     };
 
-    const fileName = generateInvoiceBastPDF({
-      spk,
-      rows,
-      periodLabel,
-      month,
-      year,
-      profile: safeProfile,
-      managementFeePercent: Math.max(0, Number(mgmtFee) || 0),
-      includePpnOnFee: includePpn,
-      bankInfo,
-    });
-    toast.success(`Paket Invoice + BAST (${fileName}) berhasil diunduh.`);
+    const totalGross = rows.reduce((s, r) => s + (r.totalPendapatan || r.salarySource || 0), 0);
+    const feePct = Math.max(0, Number(mgmtFee) || 0);
+    const feeAmt = Math.round((totalGross * feePct) / 100);
+    const ppnAmt = includePpn ? Math.round(feeAmt * 0.11) : 0;
+    const grandTotal = totalGross + feeAmt + ppnAmt;
+    const invNo = `INV/PAU-OC/${year}/${String(month + 1).padStart(2, "0")}/${(spk.spkNumber || spk.id)
+      .replace(/[^a-zA-Z0-9]/g, "")
+      .slice(0, 8)
+      .toUpperCase()}`;
+
+    const toastId = toast.loading("Menerbitkan QR Verifikasi & Paket Invoice + BAST...");
+    try {
+      const verification = await documentVerificationService.registerVerificationDoc({
+        docType: "INVOICE_BAST",
+        letterNumber: invNo,
+        title: `Paket Invoice & BAST — ${spk.title}`,
+        spkId: spk.id,
+        spkName: spk.title,
+        clientName: spk.dinasName || spk.title,
+        periodLabel,
+        year,
+        monthZeroBased: month,
+        workerCount: rows.length,
+        totalAmount: grandTotal,
+        companyName: safeProfile.companyName,
+      });
+
+      const fileName = generateInvoiceBastPDF({
+        spk,
+        rows,
+        periodLabel,
+        month,
+        year,
+        profile: safeProfile,
+        managementFeePercent: feePct,
+        includePpnOnFee: includePpn,
+        bankInfo,
+        invoiceNumber: invNo,
+        verification: {
+          docId: verification.docId,
+          qrDataUrl: verification.qrDataUrl,
+        },
+      });
+
+      await auditTrailService.record({
+        module: "espj_payroll",
+        action: "GENERATE_INVOICE_BAST",
+        targetId: verification.docId,
+        summary: `Menerbitkan Invoice & BAST (${invNo}, QR ID: ${verification.docId}) periode ${periodLabel} senilai ${formatRp(grandTotal)}`,
+      });
+
+      toast.success(`Paket Invoice + BAST (${fileName}) dengan QR Verifikasi ${verification.docId} berhasil diunduh.`, {
+        id: toastId,
+      });
+    } catch (e: any) {
+      toast.error("Gagal mencetak Invoice + BAST: " + (e?.message || ""), { id: toastId });
+    }
   };
 
   const handleBroadcastSlipWa = async () => {

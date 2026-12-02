@@ -18,6 +18,7 @@ import { AttendanceLog } from "@/types/attendance";
 import { AnomalyFlag } from "@/types/automation";
 import { automationService } from "@/services/automationService";
 import { workerService } from "@/services/workerService";
+import { auditTrailService } from "@/services/auditTrailService";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -54,6 +55,7 @@ interface DetectedAnomaly {
 const FLAG_META: Record<AnomalyFlag, { label: string; color: string }> = {
   FORGOT_CHECKOUT: { label: "Lupa Check-Out", color: "bg-rose-100 text-rose-700 border-rose-200" },
   GPS_BYPASS: { label: "GPS Bypass", color: "bg-orange-100 text-orange-800 border-orange-200" },
+  SUSPICIOUS_GPS: { label: "Indikasi Fake GPS / Akurasi Rendah", color: "bg-red-100 text-red-800 border-red-300" },
   OUT_OF_RADIUS: { label: "Di Luar Radius", color: "bg-amber-100 text-amber-800 border-amber-200" },
   MISSING_SELFIE: { label: "Tanpa Foto Masuk", color: "bg-rose-100 text-rose-700 border-rose-200" },
   MISSING_ACTIVITY: { label: "Tanpa Laporan/Foto", color: "bg-yellow-100 text-yellow-800 border-yellow-200" },
@@ -76,6 +78,9 @@ function detectAnomalies(log: AttendanceLog): AnomalyFlag[] {
     }
     if (log.validationMethod === "GPS_FAR_BYPASS" || log.validationMethod === "GPS_ERROR_BYPASS") {
       flags.add("GPS_BYPASS");
+    }
+    if (log.isSuspiciousLocation || (typeof log.gpsAccuracy === "number" && log.gpsAccuracy > 150)) {
+      flags.add("SUSPICIOUS_GPS");
     }
     if (typeof log.distanceFromSite === "number" && log.distanceFromSite > 150) {
       flags.add("OUT_OF_RADIUS");
@@ -164,7 +169,7 @@ export function AttendanceExceptionQueue({ spkList, onCountChange }: Props) {
       if (flagFilter !== "all" && !flags.includes(flagFilter as AnomalyFlag)) continue;
 
       const high = flags.some((f) =>
-        ["FORGOT_CHECKOUT", "GPS_BYPASS", "MISSING_SELFIE", "OUT_OF_RADIUS"].includes(f)
+        ["FORGOT_CHECKOUT", "GPS_BYPASS", "SUSPICIOUS_GPS", "MISSING_SELFIE", "OUT_OF_RADIUS"].includes(f)
       );
       items.push({ log, flags, severity: high ? "high" : "medium" });
     }
@@ -187,6 +192,12 @@ export function AttendanceExceptionQueue({ spkList, onCountChange }: Props) {
         isValid: true,
         reviewedBy: adminName,
         reviewNote: note,
+      });
+      await auditTrailService.record({
+        module: "attendance",
+        action: "RESOLVE_ANOMALY",
+        targetId: log.id,
+        summary: `Memvalidasi anomali presensi ${log.workerName} (${note})`,
       });
       setLogs((prev) =>
         prev.map((l) => (l.id === log.id ? { ...l, reviewStatus: "resolved", isValid: true } : l))
@@ -212,6 +223,12 @@ export function AttendanceExceptionQueue({ spkList, onCountChange }: Props) {
         reviewedBy: adminName,
         reviewNote: "Check-out ditutup otomatis 16:00 oleh Koordinator",
       });
+      await auditTrailService.record({
+        module: "attendance",
+        action: "SET_DEFAULT_CHECKOUT",
+        targetId: log.id,
+        summary: `Menyetel check-out 16:00 & validasi presensi ${log.workerName}`,
+      });
       setLogs((prev) =>
         prev.map((l) =>
           l.id === log.id ? { ...l, checkOutTime: coDate, reviewStatus: "resolved", isValid: true } : l
@@ -234,6 +251,12 @@ export function AttendanceExceptionQueue({ spkList, onCountChange }: Props) {
         isValid: false,
         reviewedBy: adminName,
         reviewNote: "Ditandai Alpha dari Antrean Anomali",
+      });
+      await auditTrailService.record({
+        module: "attendance",
+        action: "MARK_ALPHA",
+        targetId: log.id,
+        summary: `Mengubah status presensi ${log.workerName} menjadi ALPHA dari Antrean Anomali`,
       });
       setLogs((prev) =>
         prev.map((l) =>

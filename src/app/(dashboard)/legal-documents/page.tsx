@@ -79,8 +79,8 @@ export default function LegalDocumentsPage() {
     <div className="space-y-6 pb-20">
       <div className="admin-page-header">
         <div>
-          <h1 className="admin-page-title">Manajemen Legalitas PT</h1>
-          <p className="admin-page-subtitle">Database aset dokumen perusahaan & monitoring masa berlaku izin operasional.</p>
+          <h1 className="admin-page-title">Manajemen Legalitas Perumda</h1>
+          <p className="admin-page-subtitle">Database aset dokumen legalitas Perumda PAU Pedaringan & monitoring masa berlaku izin operasional.</p>
         </div>
         <LegalFormDialog onSuccess={handleAddSuccess} />
       </div>

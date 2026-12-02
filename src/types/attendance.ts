@@ -107,4 +107,12 @@ export interface AttendanceLog {
   anomalyFlags?: string[];
   reviewStatus?: "pending" | "resolved" | "marked_alpha";
   reviewNote?: string;
+
+  // --- Anti-Fraud GPS & Offline Sync ---
+  gpsAccuracy?: number;
+  gpsSource?: string;
+  isSuspiciousLocation?: boolean;
+  suspiciousReason?: string;
+  isOfflineSync?: boolean;
+  offlineCapturedAt?: string;
 }

@@ -97,14 +97,14 @@ function HistoryCard({
               <span className="truncate max-w-[130px] font-medium">{log.spkTitle}</span>
             </div>
             {(log.workerUnit || log.targetLocationName) && (log.workerUnit !== "Umum" && log.targetLocationName !== "Unknown") && (
-              <div className="flex items-center gap-1 text-[10px] text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md font-medium">
+              <div className="flex items-center gap-1 text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md font-medium">
                 <MapPin className="h-3 w-3 shrink-0" />
                 <span className="truncate max-w-[120px]">{log.workerUnit || log.targetLocationName}</span>
               </div>
             )}
             {/* BADGE PEMBEDA SHIFT */}
             {isDual ? (
-              <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">
+              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
                 Dual Shift
               </span>
             ) : (
@@ -150,7 +150,7 @@ function HistoryCard({
                 className={cn(
                   "flex-1 py-1.5 px-3 rounded-xl text-xs font-extrabold transition-all duration-200 flex items-center justify-center gap-1.5",
                   activeSession === 1
-                    ? "bg-white text-indigo-600 shadow-sm shadow-slate-200/50"
+                    ? "bg-white text-emerald-700 shadow-sm shadow-slate-200/50"
                     : "text-slate-400 hover:text-slate-600"
                 )}
               >
@@ -168,7 +168,7 @@ function HistoryCard({
                 className={cn(
                   "flex-1 py-1.5 px-3 rounded-xl text-xs font-extrabold transition-all duration-200 flex items-center justify-center gap-1.5",
                   activeSession === 2
-                    ? "bg-white text-indigo-600 shadow-sm shadow-slate-200/50"
+                    ? "bg-white text-emerald-700 shadow-sm shadow-slate-200/50"
                     : "text-slate-400 hover:text-slate-600"
                 )}
               >
@@ -227,7 +227,7 @@ function HistoryCard({
               {log.coordinate && (log.coordinate.lat !== 0 || log.coordinate.lng !== 0) ? (
                 <div className="flex items-center justify-between bg-slate-50/70 px-2.5 py-1.5 rounded-2xl text-[10px] text-slate-500 font-medium border border-slate-100">
                   <div className="flex items-center gap-1.5 truncate">
-                    <MapPin className="h-3 w-3 text-indigo-500 shrink-0" />
+                    <MapPin className="h-3 w-3 text-emerald-600 shrink-0" />
                     <span className="truncate">
                       {log.targetLocationName && log.targetLocationName !== "Unknown" ? `${log.targetLocationName} • ` : ""}
                       {log.coordinate.lat.toFixed(4)}, {log.coordinate.lng.toFixed(4)}
@@ -240,7 +240,7 @@ function HistoryCard({
                     href={`https://www.google.com/maps?q=${log.coordinate.lat},${log.coordinate.lng}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-indigo-600 font-bold hover:underline shrink-0 ml-1.5 flex items-center gap-0.5"
+                    className="text-emerald-700 font-bold hover:underline shrink-0 ml-1.5 flex items-center gap-0.5"
                   >
                     Peta ↗
                   </a>
@@ -258,25 +258,25 @@ function HistoryCard({
             /* KONTEN SESI 2 (HANYA DITAMPILKAN JIKA DUAL & activeSession === 2) */
             (log.shift2CheckInTime || log.shift2CheckOutTime) ? (
               <div className="space-y-2">
-                <div className="flex justify-between items-center bg-indigo-50/70 px-2.5 py-1.5 rounded-xl">
-                  <span className="text-[10px] font-extrabold text-indigo-600 uppercase tracking-wider flex items-center gap-1.5">
+                <div className="flex justify-between items-center bg-emerald-50/70 px-2.5 py-1.5 rounded-xl">
+                  <span className="text-[10px] font-extrabold text-emerald-700 uppercase tracking-wider flex items-center gap-1.5">
                     SHIFT SESI 2 {renderSessionLate(log.shift2IsLate, log.shift2LateMinutes)}
                   </span>
                   {log.shift2CheckOutTime && (
-                    <span className="text-[10px] text-indigo-600 font-semibold flex items-center gap-1">
+                    <span className="text-[10px] text-emerald-700 font-semibold flex items-center gap-1">
                       <Timer className="h-3 w-3" /> {getWorkDuration(log.shift2CheckInTime, log.shift2CheckOutTime)}
                     </span>
                   )}
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-center">
-                  <div className="bg-indigo-50/40 p-2.5 rounded-2xl">
-                    <p className="text-[10px] font-bold text-indigo-400 mb-0.5 tracking-tight">JAM MASUK</p>
+                  <div className="bg-emerald-50/40 p-2.5 rounded-2xl">
+                    <p className="text-[10px] font-bold text-emerald-500 mb-0.5 tracking-tight">JAM MASUK</p>
                     <p className={`font-mono font-extrabold text-base leading-none ${log.shift2CheckInTime ? 'text-slate-800' : 'text-slate-300'}`}>
                       {log.shift2CheckInTime ? format(log.shift2CheckInTime, "HH:mm") : "--:--"}
                     </p>
                   </div>
-                  <div className="bg-indigo-50/40 p-2.5 rounded-2xl">
-                    <p className="text-[10px] font-bold text-indigo-400 mb-0.5 tracking-tight">JAM PULANG</p>
+                  <div className="bg-emerald-50/40 p-2.5 rounded-2xl">
+                    <p className="text-[10px] font-bold text-emerald-500 mb-0.5 tracking-tight">JAM PULANG</p>
                     <p className={`font-mono font-extrabold text-base leading-none ${log.shift2CheckOutTime ? 'text-slate-800' : 'text-slate-300'}`}>
                       {log.shift2CheckOutTime ? format(log.shift2CheckOutTime, "HH:mm") : "--:--"}
                     </p>
@@ -284,10 +284,10 @@ function HistoryCard({
                 </div>
                 {/* Laporan Sesi 2 */}
                 {log.shift2ActivityLog && log.shift2ActivityLog !== "-" && (
-                  <div className="flex gap-2 items-start bg-indigo-50/30 p-2.5 rounded-2xl">
-                    <Briefcase className="h-3 w-3 text-indigo-400 mt-0.5 shrink-0" />
+                  <div className="flex gap-2 items-start bg-emerald-50/30 p-2.5 rounded-2xl">
+                    <Briefcase className="h-3 w-3 text-emerald-500 mt-0.5 shrink-0" />
                     <div>
-                      <p className="text-[10px] text-indigo-500 font-bold uppercase tracking-tight mb-0.5">Laporan Sesi 2</p>
+                      <p className="text-[10px] text-emerald-600 font-bold uppercase tracking-tight mb-0.5">Laporan Sesi 2</p>
                       <p className="text-xs text-slate-600 italic line-clamp-2">{`"${log.shift2ActivityLog}"`}</p>
                     </div>
                   </div>
@@ -295,15 +295,15 @@ function HistoryCard({
 
                 {/* Log Titik Koordinat Presensi Sesi 2 */}
                 {(log.shift2Coordinate || log.coordinate) && ((log.shift2Coordinate?.lat || log.coordinate?.lat) !== 0) ? (
-                  <div className="flex items-center justify-between bg-indigo-50/40 px-2.5 py-1.5 rounded-2xl text-[10px] text-indigo-700 font-medium border border-indigo-100/60">
+                  <div className="flex items-center justify-between bg-emerald-50/40 px-2.5 py-1.5 rounded-2xl text-[10px] text-emerald-700 font-medium border border-emerald-100/60">
                     <div className="flex items-center gap-1.5 truncate">
-                      <MapPin className="h-3 w-3 text-indigo-500 shrink-0" />
+                      <MapPin className="h-3 w-3 text-emerald-600 shrink-0" />
                       <span className="truncate">
                         {(log.shift2TargetLocationName || log.targetLocationName) ? `${log.shift2TargetLocationName || log.targetLocationName} • ` : ""}
                         {(log.shift2Coordinate || log.coordinate)!.lat.toFixed(4)}, {(log.shift2Coordinate || log.coordinate)!.lng.toFixed(4)}
                       </span>
                       {((log.shift2DistanceFromSite !== undefined ? log.shift2DistanceFromSite : log.distanceFromSite) || 0) > 0 && (
-                        <span className="text-indigo-400 font-sans">
+                        <span className="text-emerald-500 font-sans">
                           ({Math.round((log.shift2DistanceFromSite !== undefined ? log.shift2DistanceFromSite : log.distanceFromSite) || 0)}m)
                         </span>
                       )}
@@ -312,7 +312,7 @@ function HistoryCard({
                       href={`https://www.google.com/maps?q=${(log.shift2Coordinate || log.coordinate)!.lat},${(log.shift2Coordinate || log.coordinate)!.lng}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-indigo-600 font-bold hover:underline shrink-0 ml-1.5 flex items-center gap-0.5"
+                      className="text-emerald-700 font-bold hover:underline shrink-0 ml-1.5 flex items-center gap-0.5"
                     >
                       Peta ↗
                     </a>
@@ -320,8 +320,8 @@ function HistoryCard({
                 ) : null}
               </div>
             ) : (
-              <div className="bg-indigo-50/30 p-4 rounded-2xl text-center space-y-1">
-                <p className="text-xs font-bold text-indigo-900 tracking-tight">Belum Ada Presensi Sesi 2</p>
+              <div className="bg-emerald-50/30 p-4 rounded-2xl text-center space-y-1">
+                <p className="text-xs font-bold text-emerald-900 tracking-tight">Belum Ada Presensi Sesi 2</p>
                 <p className="text-[10px] text-slate-400 italic">
                   {format(log.date, "yyyy-MM-dd") === format(new Date(), "yyyy-MM-dd")
                     ? "Jadwal Sesi 2 belum dimulai hari ini."
@@ -410,13 +410,13 @@ export function PresensiHistory({ workerId, worker }: Props) {
     }
   };
 
-  if (loading) return <div className="p-10 flex justify-center"><Loader2 className="animate-spin text-indigo-500 h-7 w-7" /></div>;
+  if (loading) return <div className="p-10 flex justify-center"><Loader2 className="animate-spin text-emerald-600 h-7 w-7" /></div>;
 
   return (
     <div className="space-y-4 pb-20">
       {logs.length === 0 ? (
         <div className="text-center py-14 text-slate-400 rounded-3xl bg-white shadow-sm shadow-slate-200/50">
-          <Clock className="h-10 w-10 mx-auto mb-2 opacity-30 text-indigo-400" />
+          <Clock className="h-10 w-10 mx-auto mb-2 opacity-30 text-emerald-500" />
           <p className="text-xs font-medium">Belum ada riwayat aktivitas.</p>
         </div>
       ) : (
@@ -434,7 +434,7 @@ export function PresensiHistory({ workerId, worker }: Props) {
           {hasMore && (
             <Button 
               variant="ghost" 
-              className="w-full text-xs font-bold text-slate-500 hover:text-indigo-600 bg-white hover:bg-indigo-50/60 rounded-2xl h-11 shadow-sm shadow-slate-200/50 mt-4 active:scale-95 transition-all"
+              className="w-full text-xs font-bold text-slate-500 hover:text-emerald-700 bg-white hover:bg-emerald-50/60 rounded-2xl h-11 shadow-sm shadow-slate-200/50 mt-4 active:scale-95 transition-all"
               onClick={() => loadData(false)}
               disabled={loadingMore}
             >

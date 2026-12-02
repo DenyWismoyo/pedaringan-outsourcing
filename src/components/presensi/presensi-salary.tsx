@@ -40,7 +40,7 @@ export function PresensiSalary({ workerId }: Props) {
     setIsOpen(true);
   };
 
-  if (loading) return <div className="p-10 flex justify-center"><Loader2 className="animate-spin text-indigo-500" /></div>;
+  if (loading) return <div className="p-10 flex justify-center"><Loader2 className="animate-spin text-emerald-600" /></div>;
 
   return (
     <div className="space-y-4 px-6 pb-24">

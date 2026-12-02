@@ -67,6 +67,63 @@ rules_version = '2';
 //     - adminReply: string
 //     - resolvedAt: timestamp
 //
+// Collection: admin_users/{emailId}
+//   Document ID: normalized lowercase admin email
+//   Fields:
+//     - email: string (required, valid email, 3..254 chars, matches emailId, immutable on update)
+//     - displayName: string (required, 1..150 chars)
+//     - role: string (required, 'super_admin' | 'koordinator' | 'keuangan' | 'direksi_spi')
+//     - active: bool (required)
+//     - updatedAt: timestamp (optional)
+//   Access: Read by any authenticated admin; Write by super_admin (or bootstrap admin without existing doc).
+//
+// Collection: audit_logs/{logId}
+//   Fields:
+//     - actorEmail: string (required, valid email, 3..254 chars, matches caller auth email when present)
+//     - actorRole: string (optional, 'super_admin' | 'koordinator' | 'keuangan' | 'direksi_spi')
+//     - module: string (required, 'attendance' | 'espj_payroll' | 'spk' | 'workers' | 'settings' | 'rbac' | 'document_verify')
+//     - action: string (required, 1..100 chars)
+//     - targetId: string or null (optional, <= 200 chars)
+//     - summary: string (required, 1..2000 chars)
+//     - metadata: map or null (optional, <= 30 keys)
+//     - createdAt: timestamp (optional)
+//   Access: Read & Create by any authenticated admin; Update & Delete DENIED (immutable SPI/BPK audit trail).
+//
+// Collection: patrol_logs/{logId}
+//   Fields:
+//     - workerId: string (required, 1..100 chars, immutable on update)
+//     - workerName: string (required, 1..150 chars)
+//     - spkId: string (optional, <= 100 chars)
+//     - spkTitle: string (optional, <= 200 chars)
+//     - unitName: string (optional, <= 150 chars)
+//     - checkpointName: string (required, 1..150 chars)
+//     - category: string (required, 'security' | 'cleaning' | 'maintenance')
+//     - condition: string (required, 'aman' | 'perlu_tindak_lanjut')
+//     - notes: string (required, <= 1000 chars)
+//     - photoUrl: string or null (optional, https/http URL <= 2000 chars)
+//     - coordinate: map or null (optional, { lat: -90..90, lng: -180..180 })
+//     - dateKey: string (required, YYYY-MM-DD, immutable on update)
+//     - createdAt: timestamp (required, immutable on update)
+//   Access: Public read & validated create (NIK-only worker PWA); Admin-only validated update & delete.
+//
+// Collection: document_verifications/{docId}
+//   Document ID: uppercase verification code (e.g., PDR-INV-202612-ABCD)
+//   Fields:
+//     - docId: string (required, 1..100 chars, matches document ID, immutable on update)
+//     - docType: string (required, 'INVOICE_BAST' | 'ESPJ_REPORT' | 'PAYROLL_RECAP')
+//     - letterNumber: string (required, 1..150 chars)
+//     - title: string (optional, <= 300 chars)
+//     - spkId: string (optional, <= 100 chars)
+//     - spkName: string (required, 1..200 chars)
+//     - clientName: string (optional, <= 200 chars)
+//     - periodLabel: string (required, 1..100 chars)
+//     - workerCount: number (required, >= 0, <= 100000)
+//     - totalAmount: number (required, >= 0)
+//     - companyName: string (optional, <= 200 chars)
+//     - issuedBy: string (optional, <= 254 chars)
+//     - issuedAt: timestamp (optional)
+//   Access: Public read (/verify?doc=... QR verification); Admin create/update with schema validation; Delete DENIED.
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -86,6 +143,33 @@ service cloud.firestore {
       return isAuthenticated();
     }
 
+    // Normalized lowercase email of the authenticated caller
+    function callerEmailId() {
+      return request.auth.token.email.lower();
+    }
+
+    // Check if caller has an email claim in Firebase Auth token
+    function hasAuthEmail() {
+      return isAdmin() &&
+        'email' in request.auth.token &&
+        request.auth.token.email is string;
+    }
+
+    // Check if an existing admin_users doc represents an active super_admin
+    function isActiveSuperAdminDoc(callerData) {
+      return callerData.role == 'super_admin' &&
+        (!('active' in callerData) || callerData.active != false);
+    }
+
+    // Check if authenticated admin is a Super Admin (or bootstrap admin whose admin_users doc does not exist yet)
+    function isSuperAdmin() {
+      return hasAuthEmail() &&
+        (
+          !exists(/databases/$(database)/documents/admin_users/$(callerEmailId())) ||
+          isActiveSuperAdminDoc(get(/databases/$(database)/documents/admin_users/$(callerEmailId())).data)
+        );
+    }
+
     // Validate required fields exist
     function hasRequiredFields(fields) {
       return request.resource.data.keys().hasAll(fields);
@@ -94,6 +178,11 @@ service cloud.firestore {
     // Validate document contains only allowed fields (prevents schema pollution)
     function hasOnlyAllowedFields(fields) {
       return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
     }
 
     // Validate string length bounds
@@ -105,6 +194,27 @@ service cloud.firestore {
     function isValidOptionalString(data, field, minLen, maxLen) {
       return !(field in data) ||
         (data[field] is string && data[field].size() >= minLen && data[field].size() <= maxLen);
+    }
+
+    // Validate email format
+    function isValidEmail(email) {
+      return email is string &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Validate HTTP(S) URL format
+    function isValidUrl(url) {
+      return url is string &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    // Validate GPS coordinate map { lat, lng }
+    function isValidCoordinate(coord) {
+      return coord is map &&
+        coord.keys().hasOnly(['lat', 'lng']) &&
+        coord.keys().hasAll(['lat', 'lng']) &&
+        coord.lat is number && coord.lat >= -90 && coord.lat <= 90 &&
+        coord.lng is number && coord.lng >= -180 && coord.lng <= 180;
     }
 
     // ===============================================================
@@ -181,6 +291,155 @@ service cloud.firestore {
         validStringLength(data.message, 1, 2000) &&
         data.status == 'open' &&
         data.createdAt is timestamp;
+    }
+
+    // Validate admin_users payload (RBAC management — used in BOTH create and update)
+    function isValidAdminUser(data, emailId) {
+      return hasOnlyAllowedFields([
+          'email',
+          'displayName',
+          'role',
+          'active',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'email',
+          'displayName',
+          'role',
+          'active'
+        ]) &&
+        validStringLength(data.email, 3, 254) &&
+        isValidEmail(data.email) &&
+        data.email == data.email.lower() &&
+        data.email == emailId &&
+        validStringLength(data.displayName, 1, 150) &&
+        data.role in ['super_admin', 'koordinator', 'keuangan', 'direksi_spi'] &&
+        data.active is bool &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // Validate audit_logs payload (append-only SPI/BPK audit trail)
+    function isValidAuditLog(data) {
+      return hasOnlyAllowedFields([
+          'actorEmail',
+          'actorRole',
+          'module',
+          'action',
+          'targetId',
+          'summary',
+          'metadata',
+          'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'actorEmail',
+          'module',
+          'action',
+          'summary'
+        ]) &&
+        validStringLength(data.actorEmail, 3, 254) &&
+        isValidEmail(data.actorEmail) &&
+        (!hasAuthEmail() || data.actorEmail.lower() == callerEmailId()) &&
+        (!('actorRole' in data) || data.actorRole in ['super_admin', 'koordinator', 'keuangan', 'direksi_spi']) &&
+        data.module in ['attendance', 'espj_payroll', 'spk', 'workers', 'settings', 'rbac', 'document_verify'] &&
+        validStringLength(data.action, 1, 100) &&
+        (!('targetId' in data) || data.targetId == null || validStringLength(data.targetId, 0, 200)) &&
+        validStringLength(data.summary, 1, 2000) &&
+        (!('metadata' in data) || data.metadata == null || (data.metadata is map && data.metadata.size() <= 30)) &&
+        (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    // Validate patrol_logs payload (used in BOTH create and update)
+    function isValidPatrolLog(data) {
+      return hasOnlyAllowedFields([
+          'workerId',
+          'workerName',
+          'spkId',
+          'spkTitle',
+          'unitName',
+          'checkpointName',
+          'category',
+          'condition',
+          'notes',
+          'photoUrl',
+          'coordinate',
+          'dateKey',
+          'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'workerId',
+          'workerName',
+          'checkpointName',
+          'category',
+          'condition',
+          'notes',
+          'dateKey',
+          'createdAt'
+        ]) &&
+        validStringLength(data.workerId, 1, 100) &&
+        validStringLength(data.workerName, 1, 150) &&
+        isValidOptionalString(data, 'spkId', 0, 100) &&
+        isValidOptionalString(data, 'spkTitle', 0, 200) &&
+        isValidOptionalString(data, 'unitName', 0, 150) &&
+        validStringLength(data.checkpointName, 1, 150) &&
+        data.category in ['security', 'cleaning', 'maintenance'] &&
+        data.condition in ['aman', 'perlu_tindak_lanjut'] &&
+        validStringLength(data.notes, 0, 1000) &&
+        (!('photoUrl' in data) || data.photoUrl == null || (isValidUrl(data.photoUrl) && data.photoUrl.size() <= 2000)) &&
+        (!('coordinate' in data) || data.coordinate == null || isValidCoordinate(data.coordinate)) &&
+        data.dateKey is string && data.dateKey.matches("^\\d{4}-\\d{2}-\\d{2}$") &&
+        data.createdAt is timestamp;
+    }
+
+    // Protect immutable fields on patrol_logs update
+    function patrolLogImmutableFieldsUnchanged() {
+      return areImmutableFieldsUnchanged(['workerId', 'dateKey', 'createdAt']);
+    }
+
+    // Validate document_verifications payload (used in BOTH create and update)
+    function isValidDocumentVerification(data, docId) {
+      return hasOnlyAllowedFields([
+          'docId',
+          'docType',
+          'letterNumber',
+          'title',
+          'spkId',
+          'spkName',
+          'clientName',
+          'periodLabel',
+          'workerCount',
+          'totalAmount',
+          'companyName',
+          'issuedBy',
+          'issuedAt'
+        ]) &&
+        hasRequiredFields([
+          'docId',
+          'docType',
+          'letterNumber',
+          'spkName',
+          'periodLabel',
+          'workerCount',
+          'totalAmount'
+        ]) &&
+        validStringLength(data.docId, 1, 100) &&
+        data.docId == docId &&
+        data.docType in ['INVOICE_BAST', 'ESPJ_REPORT', 'PAYROLL_RECAP'] &&
+        validStringLength(data.letterNumber, 1, 150) &&
+        isValidOptionalString(data, 'title', 0, 300) &&
+        isValidOptionalString(data, 'spkId', 0, 100) &&
+        validStringLength(data.spkName, 1, 200) &&
+        isValidOptionalString(data, 'clientName', 0, 200) &&
+        validStringLength(data.periodLabel, 1, 100) &&
+        data.workerCount is number && data.workerCount >= 0 && data.workerCount <= 100000 &&
+        data.totalAmount is number && data.totalAmount >= 0 &&
+        isValidOptionalString(data, 'companyName', 0, 200) &&
+        isValidOptionalString(data, 'issuedBy', 0, 254) &&
+        (!('issuedAt' in data) || data.issuedAt is timestamp);
+    }
+
+    // Protect immutable document ID on document_verifications update
+    function documentVerificationImmutableFieldsUnchanged() {
+      return areImmutableFieldsUnchanged(['docId']);
     }
 
     // ==========================================================
@@ -275,7 +534,48 @@ service cloud.firestore {
     }
 
     // ==========================================================
-    // 5. DEFAULT DENY (BLOKIR SEMUA KOLEKSI LAIN)
+    // 5. GOVERNANCE, RBAC, PATROLI & QR VERIFIKASI DOKUMEN
+    // ==========================================================
+
+    // MANAJEMEN PERAN ADMIN (RBAC)
+    match /admin_users/{emailId} {
+      allow read: if isAdmin();
+      allow create: if isSuperAdmin() && isValidAdminUser(request.resource.data, emailId);
+      allow update: if isSuperAdmin() &&
+        isValidAdminUser(request.resource.data, emailId) &&
+        areImmutableFieldsUnchanged(['email']);
+      allow delete: if isSuperAdmin() && emailId != callerEmailId();
+    }
+
+    // JEJAK AUDIT SPI/BPK (IMMUTABLE APPEND-ONLY)
+    match /audit_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidAuditLog(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // LOG PATROLI & CHECKLIST TITIK LAPANGAN (NIK-ONLY PWA COMPATIBLE)
+    match /patrol_logs/{logId} {
+      allow read: if true;
+      allow create: if isValidPatrolLog(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidPatrolLog(request.resource.data) &&
+        patrolLogImmutableFieldsUnchanged();
+      allow delete: if isAdmin();
+    }
+
+    // VERIFIKASI QR DOKUMEN RESMI (PUBLIC /verify?doc=..., IMMUTABLE DELETE)
+    match /document_verifications/{docId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidDocumentVerification(request.resource.data, docId);
+      allow update: if isAdmin() &&
+        isValidDocumentVerification(request.resource.data, docId) &&
+        documentVerificationImmutableFieldsUnchanged();
+      allow delete: if false;
+    }
+
+    // ==========================================================
+    // 6. DEFAULT DENY (BLOKIR SEMUA KOLEKSI LAIN)
     // ==========================================================
     match /{document=**} {
       allow read, write: if false;

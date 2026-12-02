@@ -592,3 +592,198 @@ exports.pedaringanRemindCheckout = onSchedule(
     }
   }
 );
+
+// ==========================================
+// 5. EXECUTIVE DAILY DIGEST WA UNTUK DIREKSI (08:30 WIB)
+// ==========================================
+exports.pedaringanExecutiveDailyDigest = onSchedule(
+  {
+    region: REGION,
+    schedule: "30 8 * * *",
+    timeZone: TIMEZONE,
+    retryCount: 2,
+  },
+  async () => {
+    const config = await getAutomationConfig();
+    if (!config || !config.enabled || !config.waApiToken) return;
+    if (!Array.isArray(config.executivePhones) || config.executivePhones.length === 0) return;
+
+    const dateKey = getTodayKey();
+    const { startOfDay } = getTodayRange();
+
+    try {
+      const [workersSnap, logsSnap, spksSnap] = await Promise.all([
+        db.collection("workers").where("status", "==", "active").get(),
+        db
+          .collection("attendance_logs")
+          .where("date", ">=", admin.firestore.Timestamp.fromDate(startOfDay))
+          .get(),
+        db.collection("spk").where("status", "==", "active").get(),
+      ]);
+
+      const totalWorkers = workersSnap.size;
+      let present = 0;
+      let late = 0;
+      let leave = 0;
+      let suspiciousGps = 0;
+      const seenWorkers = new Set();
+
+      logsSnap.forEach((docSnap) => {
+        const l = docSnap.data();
+        if (l.workerId) seenWorkers.add(l.workerId);
+        if (l.status === "present") {
+          present++;
+          if (l.isLate) late++;
+          if (l.isSuspiciousLocation) suspiciousGps++;
+        } else if (l.status === "sick" || l.status === "permission") {
+          leave++;
+        }
+      });
+
+      const missing = Math.max(0, totalWorkers - seenWorkers.size);
+      const pct = totalWorkers > 0 ? Math.round((present / totalWorkers) * 100) : 0;
+
+      const msg =
+        `📊 *LAPORAN EKSEKUTIF HARIAN — PAU PEDARINGAN*\n` +
+        `Tanggal: *${dateKey}* (08:30 WIB)\n` +
+        `━━━━━━━━━━━━━━━━━━\n` +
+        `• Proyek SPK Aktif: *${spksSnap.size} SPK*\n` +
+        `• Total Personil Aktif: *${totalWorkers} org*\n` +
+        `• Hadir Hari Ini: *${present} org (${pct}%)*\n` +
+        `• Terlambat: *${late} org* | Izin/Sakit: *${leave} org*\n` +
+        `• Belum Check-In: *${missing} org*\n` +
+        (suspiciousGps > 0 ? `• ⚠️ Anomali GPS Mencurigakan: *${suspiciousGps} kasus*\n` : "") +
+        `━━━━━━━━━━━━━━━━━━\n` +
+        `Dashboard Live: https://pedaringan-outsourcing.web.app`;
+
+      for (const phone of config.executivePhones) {
+        const docId = `${dateKey}_exec_digest_${normalizePhone(phone)}`;
+        const already = await db.collection("automation_logs").doc(docId).get();
+        if (already.exists) continue;
+        try {
+          await sendWhatsAppMessage(config, phone, msg);
+          await writeAutomationLog({
+            docId,
+            dateKey,
+            type: "executive_digest",
+            targetPhone: phone,
+            targetName: "Direksi / Manajer",
+            status: "sent",
+            messagePreview: msg,
+          });
+        } catch (err) {
+          await writeAutomationLog({
+            docId,
+            dateKey,
+            type: "executive_digest",
+            targetPhone: phone,
+            targetName: "Direksi / Manajer",
+            status: "failed",
+            messagePreview: msg,
+            error: err.message,
+          });
+        }
+      }
+      logger.info(`pedaringanExecutiveDailyDigest selesai: hadir ${present}/${totalWorkers}`);
+    } catch (error) {
+      logger.error("Error di pedaringanExecutiveDailyDigest:", error);
+    }
+  }
+);
+
+// ==========================================
+// 6. REMINDER H-60 KONTRAK SPK & DOKUMEN LEGALITAS (SENIN 08:00 WIB)
+// ==========================================
+exports.pedaringanRemindExpiringDocs = onSchedule(
+  {
+    region: REGION,
+    schedule: "0 8 * * 1",
+    timeZone: TIMEZONE,
+    retryCount: 2,
+  },
+  async () => {
+    const config = await getAutomationConfig();
+    if (!config || !config.enabled || !config.waApiToken) return;
+
+    const recipients = Array.from(
+      new Set([
+        ...(Array.isArray(config.executivePhones) ? config.executivePhones : []),
+        ...(Array.isArray(config.coordinatorPhones) ? config.coordinatorPhones : []),
+      ])
+    ).filter(Boolean);
+    if (recipients.length === 0) return;
+
+    const nowMs = Date.now();
+    const sixtyDaysMs = 60 * 24 * 60 * 60 * 1000;
+    const dateKey = getTodayKey();
+
+    try {
+      const [spksSnap, docsSnap] = await Promise.all([
+        db.collection("spk").where("status", "==", "active").get(),
+        db.collection("company_documents").get(),
+      ]);
+
+      const expiringSpks = [];
+      spksSnap.forEach((docSnap) => {
+        const s = docSnap.data();
+        const endDate = s.endDate?.toDate ? s.endDate.toDate() : s.endDate ? new Date(s.endDate) : null;
+        if (endDate && endDate.getTime() - nowMs <= sixtyDaysMs) {
+          const daysLeft = Math.ceil((endDate.getTime() - nowMs) / (24 * 60 * 60 * 1000));
+          expiringSpks.push(`• SPK *${s.dinasName || s.title}* (${daysLeft <= 0 ? "HABIS" : `sisa ${daysLeft} hari`})`);
+        }
+      });
+
+      const expiringDocs = [];
+      docsSnap.forEach((docSnap) => {
+        const d = docSnap.data();
+        if (d.isLifetime) return;
+        const exp = d.expiryDate?.toDate ? d.expiryDate.toDate() : d.expiryDate ? new Date(d.expiryDate) : null;
+        if (exp && exp.getTime() - nowMs <= sixtyDaysMs) {
+          const daysLeft = Math.ceil((exp.getTime() - nowMs) / (24 * 60 * 60 * 1000));
+          expiringDocs.push(`• Dokumen *${d.title}* (${daysLeft <= 0 ? "KADALUARSA" : `sisa ${daysLeft} hari`})`);
+        }
+      });
+
+      if (expiringSpks.length === 0 && expiringDocs.length === 0) return;
+
+      const msg =
+        `🔔 *PERINGATAN DINI H-60 — PAU PEDARINGAN*\n` +
+        `Tanggal: ${dateKey}\n\n` +
+        (expiringSpks.length > 0 ? `📋 *Kontrak SPK Segera Berakhir:*\n${expiringSpks.join("\n")}\n\n` : "") +
+        (expiringDocs.length > 0 ? `⚖️ *Dokumen Legalitas/Izin Segera Habis:*\n${expiringDocs.join("\n")}\n\n` : "") +
+        `Segera siapkan adendum/perpanjangan di: https://pedaringan-outsourcing.web.app/legal-documents`;
+
+      for (const phone of recipients) {
+        const docId = `${dateKey}_expiry_h60_${normalizePhone(phone)}`;
+        const already = await db.collection("automation_logs").doc(docId).get();
+        if (already.exists) continue;
+        try {
+          await sendWhatsAppMessage(config, phone, msg);
+          await writeAutomationLog({
+            docId,
+            dateKey,
+            type: "expiry_reminder",
+            targetPhone: phone,
+            targetName: "Manajemen / Legal",
+            status: "sent",
+            messagePreview: msg,
+          });
+        } catch (err) {
+          await writeAutomationLog({
+            docId,
+            dateKey,
+            type: "expiry_reminder",
+            targetPhone: phone,
+            targetName: "Manajemen / Legal",
+            status: "failed",
+            messagePreview: msg,
+            error: err.message,
+          });
+        }
+      }
+      logger.info(`pedaringanRemindExpiringDocs selesai: ${expiringSpks.length} SPK, ${expiringDocs.length} dokumen.`);
+    } catch (error) {
+      logger.error("Error di pedaringanRemindExpiringDocs:", error);
+    }
+  }
+);

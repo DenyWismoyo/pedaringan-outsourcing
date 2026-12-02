@@ -1,8 +1,14 @@
 // LOKASI FILE: src/app/verify/page.tsx
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import {
+  documentVerificationService,
+  DynamicVerificationRecord,
+} from "@/services/documentVerificationService";
+import { format } from "date-fns";
+import { id as idLocale } from "date-fns/locale";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -71,12 +77,35 @@ function VerifyContent() {
   const docParam = (searchParams.get("doc") || "SCH-PAU-2026-001").trim().toUpperCase();
   const record = VERIFIED_DOCUMENTS[docParam];
 
+  const [dynamicRecord, setDynamicRecord] = useState<DynamicVerificationRecord | null>(null);
+  const [loadingDynamic, setLoadingDynamic] = useState<boolean>(!record);
+
   const [checkingFile, setCheckingFile] = useState(false);
   const [fileCheckResult, setFileCheckResult] = useState<{
     fileName: string;
     computedHash: string;
     matched: boolean;
   } | null>(null);
+
+  useEffect(() => {
+    if (record) {
+      setLoadingDynamic(false);
+      return;
+    }
+    let mounted = true;
+    setLoadingDynamic(true);
+    documentVerificationService
+      .getVerificationDoc(docParam)
+      .then((res) => {
+        if (mounted) setDynamicRecord(res);
+      })
+      .finally(() => {
+        if (mounted) setLoadingDynamic(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [docParam, record]);
 
   const handleCopyHash = () => {
     if (!record) return;
@@ -113,6 +142,93 @@ function VerifyContent() {
     }
   };
 
+  if (!record && loadingDynamic) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-2 p-4">
+        <Loader2 className="h-8 w-8 animate-spin text-emerald-700" />
+        <p className="text-sm text-slate-500">Memverifikasi keaslian dokumen {docParam}...</p>
+      </div>
+    );
+  }
+
+  if (!record && dynamicRecord) {
+    const formatRp = (v: number) =>
+      new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(v);
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-emerald-50/70 via-slate-50 to-white py-8 px-4">
+        <div className="max-w-2xl mx-auto space-y-5">
+          <Card className="border-emerald-300 shadow-lg overflow-hidden">
+            <div className="bg-gradient-to-r from-[#0c5437] to-[#127a50] text-white px-6 py-5 flex items-center gap-3.5">
+              <div className="p-2.5 bg-white/15 rounded-2xl shrink-0">
+                <ShieldCheck className="h-8 w-8 text-emerald-100" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge className="bg-emerald-300 text-[#0c5437] font-extrabold hover:bg-emerald-300">
+                    DOKUMEN RESMI TERVERIFIKASI
+                  </Badge>
+                  <span className="text-xs font-mono bg-white/15 px-2 py-0.5 rounded">
+                    {dynamicRecord.docId}
+                  </span>
+                </div>
+                <h1 className="text-lg sm:text-xl font-extrabold mt-1">
+                  {dynamicRecord.companyName}
+                </h1>
+                <p className="text-xs text-emerald-100">
+                  Verifikasi Keaslian Invoice, BAST & E-SPJ Digital
+                </p>
+              </div>
+            </div>
+            <CardContent className="p-6 space-y-4 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <div>
+                  <p className="text-[11px] uppercase font-bold text-slate-400">Nomor Dokumen</p>
+                  <p className="font-bold text-slate-900">{dynamicRecord.letterNumber}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] uppercase font-bold text-slate-400">Periode Layanan</p>
+                  <p className="font-bold text-slate-900">{dynamicRecord.periodLabel}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] uppercase font-bold text-slate-400">Klien / OPD</p>
+                  <p className="font-semibold text-slate-800">{dynamicRecord.clientName}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] uppercase font-bold text-slate-400">Proyek SPK</p>
+                  <p className="font-semibold text-slate-800">{dynamicRecord.spkName}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] uppercase font-bold text-slate-400">Jumlah Personil</p>
+                  <p className="font-bold text-emerald-800">{dynamicRecord.workerCount} Personil</p>
+                </div>
+                <div>
+                  <p className="text-[11px] uppercase font-bold text-slate-400">Total Nilai Tagihan</p>
+                  <p className="font-extrabold text-emerald-800">{formatRp(dynamicRecord.totalAmount)}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] uppercase font-bold text-slate-400">Diterbitkan Oleh</p>
+                  <p className="text-xs font-medium text-slate-700">{dynamicRecord.issuedBy}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] uppercase font-bold text-slate-400">Waktu Penerbitan</p>
+                  <p className="text-xs font-medium text-slate-700">
+                    {format(dynamicRecord.issuedAt, "dd MMMM yyyy, HH:mm WIB", { locale: idLocale })}
+                  </p>
+                </div>
+              </div>
+              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-2.5">
+                <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" />
+                <span>
+                  Dokumen ini tercatat resmi pada database sistem <strong>Perumda PAU &quot;Pedaringan&quot; Kota Surakarta</strong>.
+                </span>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
   if (!record) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
@@ -121,7 +237,7 @@ function VerifyContent() {
             <XCircle className="h-12 w-12 text-rose-500 mx-auto mb-2" />
             <CardTitle className="text-rose-700">Dokumen Tidak Ditemukan</CardTitle>
             <CardDescription>
-              Kode dokumen <strong>{docParam}</strong> tidak terdaftar pada sistem verifikasi elektronik PT SOSO CREATIVE HUB.
+              Kode dokumen <strong>{docParam}</strong> tidak terdaftar pada sistem verifikasi elektronik.
             </CardDescription>
           </CardHeader>
         </Card>

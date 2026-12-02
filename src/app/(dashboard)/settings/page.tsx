@@ -8,6 +8,7 @@ import { SettingsPositionsTab } from "@/components/settings/settings-positions-t
 import { SettingsSPKSchedule } from "@/components/settings/settings-spk-schedule";
 import { SettingsWorkUnitTab } from "@/components/settings/settings-work-unit-tab";
 import { SettingsAutomationTab } from "@/components/settings/settings-automation-tab";
+import { SettingsRbacAuditTab } from "@/components/settings/settings-rbac-audit-tab";
 import { settingsService, AppSettings } from "@/services/settingsService"; // Pastikan AppSettings diexport dari sini
 import { Loader2 } from "lucide-react";
 
@@ -63,6 +64,7 @@ export default function SettingsPage() {
           <TabsTrigger value="schedule" className="admin-tab-trigger">Jadwal & Shift</TabsTrigger>
           <TabsTrigger value="work-units" className="admin-tab-trigger">Unit Kerja</TabsTrigger>
           <TabsTrigger value="automation" className="admin-tab-trigger">Autopilot & WA Bot</TabsTrigger>
+          <TabsTrigger value="rbac-audit" className="admin-tab-trigger">Hak Akses & Audit SPI</TabsTrigger>
         </TabsList>
         
         <TabsContent value="profile" className="space-y-4">
@@ -83,6 +85,10 @@ export default function SettingsPage() {
 
         <TabsContent value="automation" className="space-y-4">
           <SettingsAutomationTab />
+        </TabsContent>
+
+        <TabsContent value="rbac-audit" className="space-y-4">
+          <SettingsRbacAuditTab />
         </TabsContent>
       </Tabs>
     </div>

@@ -24,6 +24,8 @@ export type AutomationLogType =
   | "auto_close"
   | "payroll_broadcast"
   | "manual_reminder"
+  | "executive_digest"
+  | "expiry_reminder"
   | "test";
 
 export interface AutomationLog {
@@ -47,6 +49,7 @@ export type AnomalyFlag =
   | "MISSING_SELFIE"
   | "MISSING_ACTIVITY"
   | "GPS_BYPASS"
+  | "SUSPICIOUS_GPS"
   | "LEAVE_PENDING";
 
 export type AnomalyReviewStatus = "pending" | "resolved" | "marked_alpha";

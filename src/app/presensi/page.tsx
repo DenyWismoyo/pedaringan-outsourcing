@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { useWorkerAuth } from "@/components/providers/worker-auth-provider";
 import { attendanceService } from "@/services/attendanceService";
-import { Home, History, User, Loader2, Banknote } from "lucide-react";
+import { Home, History, User, Loader2, Banknote, ShieldCheck } from "lucide-react";
 import { AttendanceLog } from "@/types/attendance";
 import { cn } from "@/lib/utils";
 
@@ -15,14 +15,15 @@ import { PresensiHistory } from "@/components/presensi/presensi-history";
 import { PresensiProfile } from "@/components/presensi/presensi-profile";
 import { InstallPrompt } from "@/components/presensi/install-prompt";
 import { PresensiSalary } from "@/components/presensi/presensi-salary"; // Import Component Baru
+import { PresensiPatrol } from "@/components/presensi/presensi-patrol";
 
 export default function PresensiPage() {
   const { worker, logout, loading: authLoading } = useWorkerAuth();
   const [todayLog, setTodayLog] = useState<AttendanceLog | null>(null);
   const [loadingData, setLoadingData] = useState(true);
   
-  // Menambahkan tab 'salary'
-  const [activeTab, setActiveTab] = useState<"home" | "history" | "salary" | "profile">("home");
+  // Menambahkan tab 'patrol' dan 'salary'
+  const [activeTab, setActiveTab] = useState<"home" | "patrol" | "history" | "salary" | "profile">("home");
 
   const refreshData = async () => {
     if (!worker) return;
@@ -43,7 +44,7 @@ export default function PresensiPage() {
   }, [worker, authLoading]);
 
   if (authLoading || loadingData) {
-    return <div className="h-screen flex items-center justify-center bg-slate-50"><Loader2 className="animate-spin text-indigo-600 h-8 w-8" /></div>;
+    return <div className="h-screen flex items-center justify-center bg-slate-50"><Loader2 className="animate-spin text-emerald-700 h-8 w-8" /></div>;
   }
 
   if (!worker) return null;
@@ -65,6 +66,10 @@ export default function PresensiPage() {
           <div className={cn(activeTab === 'home' ? 'block' : 'hidden')}>
               <PresensiHome worker={worker} todayLog={todayLog} onRefresh={refreshData} />
           </div>
+
+          <div className={cn(activeTab === 'patrol' ? 'block' : 'hidden')}>
+              <PresensiPatrol worker={worker} />
+          </div>
           
           <div className={cn(activeTab === 'history' ? 'block' : 'hidden', "px-5 pt-4")}>
               <h2 className="text-xl font-extrabold text-slate-800 tracking-tight mb-4">Riwayat Aktivitas</h2>
@@ -85,19 +90,33 @@ export default function PresensiPage() {
         <div className="fixed bottom-0 left-0 right-0 z-40 flex justify-center pointer-events-none">
           <div className="w-full max-w-md pointer-events-auto px-4 pb-3">
             <div className="bg-white/90 backdrop-blur-2xl rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.12)] p-2">
-              <div className="grid grid-cols-4 items-center">
+              <div className="grid grid-cols-5 items-center">
                   
                   <button 
                       onClick={() => setActiveTab('home')}
                       className={cn(
                           "flex flex-col items-center justify-center py-2 rounded-2xl transition-all duration-300 relative",
-                          activeTab === 'home' ? "text-indigo-600 font-semibold" : "text-slate-400 hover:text-slate-600"
+                          activeTab === 'home' ? "text-emerald-700 font-semibold" : "text-slate-400 hover:text-slate-600"
                       )}
                   >
                       <Home className={cn("h-5 w-5 transition-transform duration-200", activeTab === 'home' && "scale-110 fill-current")} />
                       <span className="text-[10px] mt-1 tracking-tight">Beranda</span>
                       {activeTab === 'home' && (
-                        <span className="w-1 h-1 rounded-full bg-indigo-600 absolute bottom-1" />
+                        <span className="w-1 h-1 rounded-full bg-emerald-700 absolute bottom-1" />
+                      )}
+                  </button>
+
+                  <button 
+                      onClick={() => setActiveTab('patrol')}
+                      className={cn(
+                          "flex flex-col items-center justify-center py-2 rounded-2xl transition-all duration-300 relative",
+                          activeTab === 'patrol' ? "text-emerald-700 font-semibold" : "text-slate-400 hover:text-slate-600"
+                      )}
+                  >
+                      <ShieldCheck className={cn("h-5 w-5 transition-transform duration-200", activeTab === 'patrol' && "scale-110 stroke-[2.5]")} />
+                      <span className="text-[10px] mt-1 tracking-tight">Patroli</span>
+                      {activeTab === 'patrol' && (
+                        <span className="w-1 h-1 rounded-full bg-emerald-700 absolute bottom-1" />
                       )}
                   </button>
 
@@ -105,13 +124,13 @@ export default function PresensiPage() {
                       onClick={() => setActiveTab('history')}
                       className={cn(
                           "flex flex-col items-center justify-center py-2 rounded-2xl transition-all duration-300 relative",
-                          activeTab === 'history' ? "text-indigo-600 font-semibold" : "text-slate-400 hover:text-slate-600"
+                          activeTab === 'history' ? "text-emerald-700 font-semibold" : "text-slate-400 hover:text-slate-600"
                       )}
                   >
                       <History className={cn("h-5 w-5 transition-transform duration-200", activeTab === 'history' && "scale-110 stroke-[2.5]")} />
                       <span className="text-[10px] mt-1 tracking-tight">Riwayat</span>
                       {activeTab === 'history' && (
-                        <span className="w-1 h-1 rounded-full bg-indigo-600 absolute bottom-1" />
+                        <span className="w-1 h-1 rounded-full bg-emerald-700 absolute bottom-1" />
                       )}
                   </button>
 
@@ -119,13 +138,13 @@ export default function PresensiPage() {
                       onClick={() => setActiveTab('salary')}
                       className={cn(
                           "flex flex-col items-center justify-center py-2 rounded-2xl transition-all duration-300 relative",
-                          activeTab === 'salary' ? "text-indigo-600 font-semibold" : "text-slate-400 hover:text-slate-600"
+                          activeTab === 'salary' ? "text-emerald-700 font-semibold" : "text-slate-400 hover:text-slate-600"
                       )}
                   >
                       <Banknote className={cn("h-5 w-5 transition-transform duration-200", activeTab === 'salary' && "scale-110 fill-current")} />
                       <span className="text-[10px] mt-1 tracking-tight">Gaji</span>
                       {activeTab === 'salary' && (
-                        <span className="w-1 h-1 rounded-full bg-indigo-600 absolute bottom-1" />
+                        <span className="w-1 h-1 rounded-full bg-emerald-700 absolute bottom-1" />
                       )}
                   </button>
 
@@ -133,13 +152,13 @@ export default function PresensiPage() {
                       onClick={() => setActiveTab('profile')}
                       className={cn(
                           "flex flex-col items-center justify-center py-2 rounded-2xl transition-all duration-300 relative",
-                          activeTab === 'profile' ? "text-indigo-600 font-semibold" : "text-slate-400 hover:text-slate-600"
+                          activeTab === 'profile' ? "text-emerald-700 font-semibold" : "text-slate-400 hover:text-slate-600"
                       )}
                   >
                       <User className={cn("h-5 w-5 transition-transform duration-200", activeTab === 'profile' && "scale-110 fill-current")} />
                       <span className="text-[10px] mt-1 tracking-tight">Profil</span>
                       {activeTab === 'profile' && (
-                        <span className="w-1 h-1 rounded-full bg-indigo-600 absolute bottom-1" />
+                        <span className="w-1 h-1 rounded-full bg-emerald-700 absolute bottom-1" />
                       )}
                   </button>
 

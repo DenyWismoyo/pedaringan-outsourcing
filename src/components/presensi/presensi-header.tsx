@@ -17,9 +17,9 @@ export function PresensiHeader({ worker, onLogout }: Props) {
   return (
     <header className="px-5 pt-6 pb-2 bg-slate-50/80 backdrop-blur-md sticky top-0 z-30 flex justify-between items-center transition-all">
       <div className="flex items-center gap-3">
-        <Avatar className="h-11 w-11 shadow-sm ring-2 ring-indigo-500/20 bg-indigo-50">
+        <Avatar className="h-11 w-11 shadow-sm ring-2 ring-emerald-600/20 bg-emerald-50">
             <AvatarImage src={worker?.photoUrl} className="object-cover" />
-            <AvatarFallback className="bg-gradient-to-tr from-indigo-600 to-blue-500 text-white font-bold text-sm">
+            <AvatarFallback className="bg-gradient-to-tr from-emerald-700 to-blue-500 text-white font-bold text-sm">
                 {firstName.substring(0, 1)}
             </AvatarFallback>
         </Avatar>
@@ -35,7 +35,7 @@ export function PresensiHeader({ worker, onLogout }: Props) {
         <Button 
           variant="ghost" 
           size="icon" 
-          className="rounded-full h-9 w-9 text-slate-400 hover:text-indigo-600 hover:bg-white/80 transition-colors"
+          className="rounded-full h-9 w-9 text-slate-400 hover:text-emerald-700 hover:bg-white/80 transition-colors"
         >
           <Bell className="h-4 w-4" />
         </Button>
