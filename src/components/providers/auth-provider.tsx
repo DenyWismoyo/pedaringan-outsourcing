@@ -36,11 +36,12 @@ export default function AuthProvider({
 
       // --- LOGIKA PROTEKSI HALAMAN ---
 
-      // 0. PENGECUALIAN: JANGAN CEK ADMIN AUTH JIKA DI HALAMAN PRESENSI, MONITORING, ATAU PORTAL KLIEN
+      // 0. PENGECUALIAN: JANGAN CEK ADMIN AUTH JIKA DI HALAMAN PRESENSI, MONITORING, PORTAL KLIEN, ATAU VERIFIKASI TTE
       if (
         pathname.startsWith("/presensi") ||
         pathname.startsWith("/monitoring") ||
-        pathname.startsWith("/client")
+        pathname.startsWith("/client") ||
+        pathname.startsWith("/verify")
       ) {
         return;
       }
@@ -68,7 +69,8 @@ export default function AuthProvider({
       {!loading ||
       pathname.startsWith("/presensi") ||
       pathname.startsWith("/monitoring") ||
-      pathname.startsWith("/client") ? children : (
+      pathname.startsWith("/client") ||
+      pathname.startsWith("/verify") ? children : (
         // Tampilan Loading Spinner saat cek status login Admin
         <div className="h-screen w-full flex flex-col items-center justify-center bg-slate-50 gap-2">
            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
