@@ -1,0 +1,20 @@
+{
+  "projects": {
+    "default": "dashboardpocket"
+  },
+  "targets": {
+    "dashboardpocket": {
+      "hosting": {
+        "pedaringan-outsourcing": [
+          "pedaringan-outsourcing"
+        ]
+      },
+      "storage": {
+        "pedaringan": [
+          "pedaringan"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

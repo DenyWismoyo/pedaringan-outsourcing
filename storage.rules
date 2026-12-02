@@ -1,0 +1,41 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // --- FUNGSI BANTUAN ---
+    // Cek apakah user adalah Admin (Punya Token Auth Firebase)
+    function isAdmin() {
+      return request.auth != null;
+    }
+
+    // 1. FOTO ABSENSI (attendance)
+    // Path: attendance/{workerId}/{fileName}
+    // KARENA WORKER LOGIN TANPA AUTH (HANYA NIK), write dibuka untuk public (true).
+    // TAPI dibatasi validasi tipe file & ukuran agar aman.
+    match /attendance/{workerId}/{fileName} {
+      allow read: if true;
+      allow write: if request.resource.size < 5 * 1024 * 1024 // Max 5MB
+                   && request.resource.contentType.matches('image/.*'); // Wajib Gambar
+    }
+    
+    // 2. LAMPIRAN IZIN/SAKIT (leaves)
+    // Sama, worker upload tanpa token auth.
+    match /leaves/{workerId}/{fileName} {
+      allow read: if true;
+      allow write: if request.resource.size < 5 * 1024 * 1024 // Max 5MB
+                   && request.resource.contentType.matches('image/.*'); // Wajib Gambar
+    }
+    
+    // 3. DOKUMEN PERUSAHAAN (Legalitas)
+    // Hanya admin (yang login email/pass) yang boleh upload.
+    match /legal-docs/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin(); 
+    }
+
+    // Default: Folder lain hanya bisa diakses penuh oleh Admin
+    match /{allPaths=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

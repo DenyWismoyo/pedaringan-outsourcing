@@ -1,0 +1,13 @@
+[
+  {
+    "origin": [
+      "https://pedaringan-outsourcing.web.app",
+      "https://pedaringan-outsourcing.firebaseapp.com",
+      "https://dashboardpocket.web.app",
+      "http://localhost:3000"
+    ],
+    "method": ["GET", "HEAD", "OPTIONS"],
+    "responseHeader": ["Content-Type", "Access-Control-Allow-Origin"],
+    "maxAgeSeconds": 3600
+  }
+]

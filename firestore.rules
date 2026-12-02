@@ -1,0 +1,285 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (Database: pedaringan, Project: dashboardpocket)
+// ===============================================================
+//
+// Auth Architecture:
+//   - Admins authenticate via Firebase Auth (Email/Password) -> isAdmin()
+//   - Workers use NIK-only login (unauthenticated) — preserved by explicit requirement
+//   - Clients use SPK Access Code in /client portal (unauthenticated)
+//
+// Collection: artifacts/{document=**}
+//   - Public read for app config / work_units; Admin write only.
+//
+// Collection: workers/{document=**}
+//   - Public read & update (for worker NIK-only todayStatus check-in/out); Admin create/delete.
+//
+// Collection: spk/{document=**}
+//   - Public read (for worker presensi & client portal access code lookup); Admin write only.
+//
+// Collection: payroll_history/{docId}
+//   - Public read (filtered client-side by NIK); Admin write only.
+//
+// Collection: payroll_unit_archives/{document=**}
+//   - Public read (Client Self-Service Portal downloads archived E-SPJ PDFs by SPK/period); Admin write only.
+//
+// Collection: attendance_logs/{logId}
+//   - Public read/create/update (worker check-in/out & leave); Admin delete only.
+//
+// Collection: company_documents/{document=**}
+//   - Public read; Admin write only.
+//
+// Collection: settings/{docId}
+//   - settings/automation_config (SENSITIVE: stores WhatsApp Gateway API token, coordinator/executive phones):
+//     Admin read & write ONLY.
+//   - settings/general_profile (and other non-automation_config docs):
+//     Public read; Admin write only.
+//
+// Collection: automation_logs/{logId}
+//   - WhatsApp automation dispatch logs (targetPhone, targetName, status, messagePreview, createdAt).
+//   - Admin read & write ONLY (Cloud Functions write via Admin SDK).
+//
+// Collection: client_bast_approvals/{docId}
+//   Document ID: {spkId}_{periodYear}_{periodMonth}
+//   Fields:
+//     - spkId: string (required, 1..100 chars, immutable on client update)
+//     - dinasName: string (required, <= 200 chars)
+//     - periodMonth: int (required, 1..12, immutable on client update)
+//     - periodYear: int (required, 2020..2100, immutable on client update)
+//     - status: string (required, 'approved' | 'revision_requested')
+//     - approvedByName: string (required, 1..150 chars)
+//     - approvedByPosition: string (required, <= 150 chars)
+//     - notes: string (optional, <= 1000 chars)
+//     - approvedAt: timestamp (required)
+//
+// Collection: client_feedbacks/{docId}
+//   Fields (Client create):
+//     - spkId: string (required, 1..100 chars)
+//     - dinasName: string (required, <= 200 chars)
+//     - senderName: string (required, 1..150 chars)
+//     - category: string (required, 'rating' | 'request_manpower' | 'complaint' | 'other')
+//     - rating: int or null (optional, 1..5)
+//     - message: string (required, 1..2000 chars)
+//     - status: string (required, must be 'open' on client create; Admin may update to 'resolved')
+//     - createdAt: timestamp (required)
+//   Admin-only fields on update:
+//     - adminReply: string
+//     - resolvedAt: timestamp
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated via Firebase Auth
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if user is logged in as Admin (Firebase Auth Email/Password)
+    function isAdmin() {
+      return isAuthenticated();
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate document contains only allowed fields (prevents schema pollution)
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate string length bounds
+    function validStringLength(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate optional string (if present, must be string within length bounds)
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        (data[field] is string && data[field].size() >= minLen && data[field].size() <= maxLen);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update rules)
+    // ===============================================================
+
+    // Validate client_bast_approvals payload (strict schema, types, enums, and size limits)
+    function isValidBastApproval(data) {
+      return hasOnlyAllowedFields([
+          'spkId',
+          'dinasName',
+          'periodMonth',
+          'periodYear',
+          'status',
+          'approvedByName',
+          'approvedByPosition',
+          'notes',
+          'approvedAt'
+        ]) &&
+        hasRequiredFields([
+          'spkId',
+          'dinasName',
+          'periodMonth',
+          'periodYear',
+          'status',
+          'approvedByName',
+          'approvedByPosition',
+          'approvedAt'
+        ]) &&
+        validStringLength(data.spkId, 1, 100) &&
+        validStringLength(data.dinasName, 0, 200) &&
+        data.periodMonth is int && data.periodMonth >= 1 && data.periodMonth <= 12 &&
+        data.periodYear is int && data.periodYear >= 2020 && data.periodYear <= 2100 &&
+        data.status in ['approved', 'revision_requested'] &&
+        validStringLength(data.approvedByName, 1, 150) &&
+        validStringLength(data.approvedByPosition, 0, 150) &&
+        isValidOptionalString(data, 'notes', 0, 1000) &&
+        data.approvedAt is timestamp;
+    }
+
+    // Ensure immutable scope keys do not change when a client updates a BAST approval
+    function bastApprovalScopeUnchanged() {
+      return request.resource.data.spkId == resource.data.spkId &&
+        request.resource.data.periodMonth == resource.data.periodMonth &&
+        request.resource.data.periodYear == resource.data.periodYear;
+    }
+
+    // Validate client_feedbacks payload on client submission (strict schema, types, enums, and size limits)
+    function isValidClientFeedbackCreate(data) {
+      return hasOnlyAllowedFields([
+          'spkId',
+          'dinasName',
+          'senderName',
+          'category',
+          'rating',
+          'message',
+          'status',
+          'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'spkId',
+          'dinasName',
+          'senderName',
+          'category',
+          'message',
+          'status',
+          'createdAt'
+        ]) &&
+        validStringLength(data.spkId, 1, 100) &&
+        validStringLength(data.dinasName, 0, 200) &&
+        validStringLength(data.senderName, 1, 150) &&
+        data.category in ['rating', 'request_manpower', 'complaint', 'other'] &&
+        (!('rating' in data) || data.rating == null || (data.rating is int && data.rating >= 1 && data.rating <= 5)) &&
+        validStringLength(data.message, 1, 2000) &&
+        data.status == 'open' &&
+        data.createdAt is timestamp;
+    }
+
+    // ==========================================================
+    // 1. RULES UNTUK ARTIFACTS (UNIT KERJA / APP DATA)
+    // ==========================================================
+    match /artifacts/{document=**} {
+      // Preserved for worker NIK-only login (read app config & work_units)
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ==========================================================
+    // 2. RULES UTAMA (PRESERVED FOR WORKER NIK-ONLY LOGIN)
+    // ==========================================================
+
+    // DATA PEKERJA
+    match /workers/{document=**} {
+      allow read: if true;
+      // Izinkan 'update' agar Workers (NIK-only) bisa update status 'todayStatus' saat absen
+      allow update: if true;
+      // Admin memegang kendali penuh tambah/hapus pegawai
+      allow create, delete: if isAdmin();
+    }
+
+    // DATA SPK / PROYEK
+    match /spk/{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // SLIP GAJI (PAYROLL)
+    match /payroll_history/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // LOG PRESENSI (attendance_logs)
+    match /attendance_logs/{logId} {
+      allow read, create, update: if true;
+      allow delete: if isAdmin();
+    }
+
+    // LEGALITAS PERUSAHAAN
+    match /company_documents/{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ==========================================================
+    // 3. SETTINGS (STRICT PROTECTION FOR WHATSAPP API TOKEN)
+    // ==========================================================
+
+    // SENSITIVE: WhatsApp Gateway API Token & Executive/Coordinator Phones — ADMIN ONLY
+    match /settings/automation_config {
+      allow read, write: if isAdmin();
+    }
+
+    // Public settings (e.g. general_profile) — explicitly excludes automation_config
+    match /settings/{docId} {
+      allow read: if docId != 'automation_config';
+      allow write: if isAdmin();
+    }
+
+    // ==========================================================
+    // 4. PHASE 1 & PHASE 3 COLLECTIONS
+    // ==========================================================
+
+    // LOG OTOMASI WHATSAPP (ADMIN ONLY)
+    match /automation_logs/{logId} {
+      allow read, write: if isAdmin();
+    }
+
+    // ARSIP E-SPJ & LAPORAN (Client Self-Service Portal dapat mengunduh PDF arsip SPK)
+    match /payroll_unit_archives/{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // PERSETUJUAN DIGITAL BAST / TIMESHEET KLIEN
+    match /client_bast_approvals/{docId} {
+      allow read: if true;
+      allow create: if isAdmin() || isValidBastApproval(request.resource.data);
+      allow update: if isAdmin() || (isValidBastApproval(request.resource.data) && bastApprovalScopeUnchanged());
+      allow delete: if isAdmin();
+    }
+
+    // PENILAIAN & TIKET LAYANAN KLIEN
+    match /client_feedbacks/{docId} {
+      allow read: if true;
+      allow create: if isAdmin() || isValidClientFeedbackCreate(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
+
+    // ==========================================================
+    // 5. DEFAULT DENY (BLOKIR SEMUA KOLEKSI LAIN)
+    // ==========================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+  }
+}

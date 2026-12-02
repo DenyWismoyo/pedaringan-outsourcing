@@ -1,0 +1,36 @@
+{
+  "name": "Presensi PAU Pedaringan",
+  "short_name": "Pedaringan",
+  "description": "Sistem Presensi & Manajemen Outsourcing — Perumda PAU Pedaringan Kota Surakarta",
+  "start_url": "/presensi",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#127a50",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icons/icon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
