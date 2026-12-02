@@ -188,4 +188,4 @@ Ditandatangani secara elektronik *(TTE Non-Tersertifikasi — Pasal 11 UU ITE)* 
 > **🔐 Pengesahan & Verifikasi Elektronik:**  
 > - **ID Dokumen:** `SCH-PAU-2026-001`  
 > - **Tautan Verifikasi Online:** https://pedaringan-outsourcing.web.app/verify?doc=SCH-PAU-2026-001  
-> - **Sidik Jari Integritas PDF (SHA-256):** `7d4447c52f7f42d984bd5db2b9d805ba1b7e53c4132923ecc74241a4a044a258`
+> - **Sidik Jari Integritas PDF (SHA-256):** `f1a49800992108e3ebd012227a2874cca4f6521f5805e79f2ad1440a7f9ddfaf`
